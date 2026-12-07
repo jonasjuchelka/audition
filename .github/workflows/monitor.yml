@@ -9,7 +9,7 @@ env:
   PLAYWRIGHT_VERSION: 1.52.0
 jobs:
   live:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4

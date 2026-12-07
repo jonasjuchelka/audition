@@ -13,7 +13,7 @@ env:
   PLAYWRIGHT_VERSION: 1.52.0
 jobs:
   clickthrough:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -44,7 +44,7 @@ jobs:
           path: e2e-out
 
   model:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
       - uses: actions/checkout@v4
@@ -97,7 +97,7 @@ jobs:
   publish:
     needs: [clickthrough, model]
     if: always()
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     permissions:
       contents: write
     steps:
@@ -107,7 +107,7 @@ jobs:
           merge-multiple: true
       - name: Push results to the e2e-results branch
         run: |
-          cd out
+          mkdir -p out && cd out
           echo "commit ${GITHUB_SHA} · run ${GITHUB_RUN_ID} · $(date -u '+%F %T UTC') · clickthrough ${{ needs.clickthrough.result }} · model ${{ needs.model.result }}" > RUN.txt
           git init -q -b e2e-results
           git config user.name "audition-ci"
