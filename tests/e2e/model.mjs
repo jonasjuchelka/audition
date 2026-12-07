@@ -23,12 +23,12 @@ const tag = `${BROWSER}-${VIDEO ? "video" : "pattern"}`;
 
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"];
 if (VIDEO) args.push(`--use-file-for-fake-video-capture=${VIDEO}`);
+const logs = [];
 const browser = BROWSER === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ args });
 try {
   // WebKit has no "camera" permission in Playwright; its mock capture device is allowed by default.
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...(BROWSER === "chromium" ? { permissions: ["camera"] } : {}) });
   const page = await context.newPage();
-  const logs = [];
   page.on("console", m => logs.push(`${m.type()}: ${m.text()}`));
   page.on("pageerror", e => logs.push(`pageerror: ${e.message}`));
 
@@ -88,10 +88,17 @@ try {
   await page.screenshot({ path: path.join(OUT, `model-${tag}-03-report.png`), fullPage: true });
   const errs = logs.filter(l => l.startsWith("pageerror"));
   ok("no page errors", errs.length === 0, errs.join(" | "));
-  fs.writeFileSync(path.join(OUT, `model-${tag}-console.txt`), logs.join("\n"));
 } catch (error) {
   ok("run completed without exceptions", false, error.message.split("\n")[0]);
+  try {
+    const page = browser.contexts()[0]?.pages()[0];
+    if (page) {
+      ok("debug: stage text", false, (await page.locator("#stage").innerText({ timeout: 2000 })).replace(/\s+/g, " ").slice(0, 300));
+      await page.screenshot({ path: path.join(OUT, `model-${tag}-error.png`) });
+    }
+  } catch { /* ignore */ }
 } finally {
+  fs.writeFileSync(path.join(OUT, `model-${tag}-console.txt`), logs.join("\n"));
   await browser.close();
 }
 fs.writeFileSync(path.join(OUT, `model-${tag}-results.json`), JSON.stringify({ base: BASE, browser: BROWSER, video: Boolean(VIDEO), checks }, null, 2));
