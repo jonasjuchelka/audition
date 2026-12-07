@@ -32,14 +32,17 @@ try {
   if (BROWSER === "webkit") {
     // Headless WebKit on Linux has no camera device: feed getUserMedia from an animated canvas instead.
     await page.addInitScript(() => {
-      if (!navigator.mediaDevices) return;
-      navigator.mediaDevices.getUserMedia = async () => {
+      const fake = async () => {
         const c = document.createElement("canvas"); c.width = 640; c.height = 480;
         const g = c.getContext("2d"); let f = 0;
         const paint = () => { g.fillStyle = `hsl(${(f++ * 3) % 360} 40% 40%)`; g.fillRect(0, 0, 640, 480); g.fillStyle = "#fff"; g.font = "40px sans-serif"; g.fillText("test pattern " + f, 40, 240); };
         paint(); setInterval(paint, 66);
         return c.captureStream(15);
       };
+      // Patch the prototype and the instance, so the fake wins however the page reaches getUserMedia.
+      if (window.MediaDevices) MediaDevices.prototype.getUserMedia = fake;
+      if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = fake;
+      else Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: fake }, configurable: true });
     });
   }
   page.on("console", m => logs.push(`${m.type()}: ${m.text()}`));
