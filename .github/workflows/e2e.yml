@@ -25,7 +25,7 @@ jobs:
       - name: Serve the site
         run: python3 -m http.server 8000 >/dev/null 2>&1 &
       - name: Click-through (desktop, iPhone, Pixel, no camera)
-        run: REQUIRE_ALL=1 OUT=e2e-out node tests/e2e/run.mjs http://localhost:8000/ desktop iphone pixel nocamera
+        run: AXE=1 REQUIRE_ALL=1 OUT=e2e-out node tests/e2e/run.mjs http://localhost:8000/ desktop iphone pixel nocamera
       - name: Summary
         if: always()
         run: |

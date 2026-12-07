@@ -49,6 +49,20 @@ async function uiRules(run, page, where) {
   run.ok(`${where}: no horizontal scroll`, r.overflow <= 1, `overflow ${r.overflow}px`);
   run.ok(`${where}: tap targets ≥ 44 px`, r.small.length === 0, JSON.stringify(r.small));
   run.ok(`${where}: input text ≥ 16 px (no iOS zoom)`, r.tinyInputs.length === 0, JSON.stringify(r.tinyInputs));
+  if (process.env.AXE === "1") {
+    // Automated accessibility check (axe-core, WCAG 2 A/AA): no serious or critical issues.
+    try {
+      if (!(await page.evaluate(() => Boolean(window.axe)))) await page.addScriptTag({ url: "https://cdn.jsdelivr.net/npm/axe-core@4.10.2/axe.min.js" });
+      const v = await page.evaluate(async () => {
+        const res = await window.axe.run(document, { runOnly: { type: "tag", values: ["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"] } });
+        return res.violations.filter(x => ["serious", "critical"].includes(x.impact))
+          .map(x => `${x.id} (${x.nodes.length}): ${x.nodes[0]?.target?.join(" ")}`);
+      });
+      run.ok(`${where}: accessibility (axe, WCAG AA) no serious issues`, v.length === 0, v.join(" | "));
+    } catch (error) {
+      run.ok(`${where}: accessibility check ran`, false, error.message.split("\n")[0]);
+    }
+  }
 }
 
 async function launch(profile) {
