@@ -34,7 +34,11 @@ export class GazeMonitor {
       this.onFrame(this.last);
       return;
     }
+    const t = performance.now();
     try { lm = this.engine.detect(this.video, now); } catch (error) { if (!this.warned) { console.warn("[gaze] detect failed", error); this.warned = true; } }
+    // Slow device (e.g. an older phone on CPU): lower the rate so typing stays smooth. Timestamps keep the maths right.
+    this.cost = this.cost === undefined ? performance.now() - t : 0.9 * this.cost + 0.1 * (performance.now() - t);
+    if (this.cost > 0.6 * (1000 / this.fps) && this.fps > 4) { this.fps = Math.max(4, this.fps - 2); console.info(`[gaze] slow device: ${this.fps} fps`); }
     const f = features(lm);
     const point = gazePoint(f);
     const raw = classify(point, this.box);

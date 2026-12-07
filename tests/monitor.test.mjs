@@ -55,3 +55,10 @@ test("a broken engine is not called again and every frame reports the error", ()
   assert.equal(frames[0].error.message, "no WebGL");
   assert.deepEqual(m.samples.map(s => s.label), ["no_face", "no_face"]);
 });
+
+test("slow detection lowers the frame rate, but not below 4 per second", () => {
+  const slow = { detect: () => { const end = performance.now() + 120; while (performance.now() < end) { /* busy */ } return null; } };
+  const m = new GazeMonitor({ engine: slow, video: null, canvas: null });
+  for (let i = 0; i < 6; i++) m.step(i * 100);
+  assert.equal(m.fps, 4);
+});
