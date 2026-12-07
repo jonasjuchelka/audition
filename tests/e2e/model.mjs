@@ -81,7 +81,7 @@ try {
   await page.getByRole("button", { name: "Submit audition" }).click();
   await page.waitForFunction(() => location.hash === "#/report", null, { timeout: 15000 });
   const text = await page.locator("main").innerText();
-  ok("report renders with the real model", text.includes("Audition report") && text.includes("Face Landmarker"));
+  ok("report renders with the real model", /audition report/i.test(text) && text.includes("Face Landmarker"));
   if (VIDEO) ok("report shows the face as visible", !text.includes("Gaze check unavailable"));
   await page.screenshot({ path: path.join(OUT, `model-${tag}-03-report.png`), fullPage: true });
   const errs = logs.filter(l => l.startsWith("pageerror"));

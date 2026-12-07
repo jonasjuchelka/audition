@@ -362,7 +362,7 @@ export function renderRoom(app) {
       durations_ms: DUR, submitted_by: reason, test_mode: fast,
       answers: cfg.behavioral.map((q, i) => ({ question: q, answer: S.answers[i] || "" })),
       task: cfg.task, code: S.code, notes: S.notes,
-      gaze_available: S.gaze && samples.length > 0,
+      gaze_available: S.gaze && samples.length > 0 && summary.on_screen_pct !== null,
       samples, summary,
       gaze_flags: S.gaze && samples.length ? reviewFlags(summary) : [{ level: "info", text: "Gaze check unavailable: the camera was not used." }],
       integrity: S.integrity,
