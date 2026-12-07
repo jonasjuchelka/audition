@@ -8,7 +8,7 @@ All tests run on **GitHub Actions** (on every push and every 30 minutes against 
 
 | Level | What | Where / when | Pass criteria |
 |---|---|---|---|
-| **L1 Unit** | Gaze maths: features, calibration box, classify, smoothing, look-away segmentation, summary, review flags | `node --test`, every push | All tests pass |
+| **L1 Unit** | Gaze maths: features, calibration box, classify, smoothing, look-away segmentation, summary, review flags; camera loop; geometry test on MediaPipe's canonical 3-D face at known head and eye angles | `node --test`, every push | All tests pass |
 | **L2 E2E desktop** | Full click-through with the simulated camera (`?engine=stub&fast=1`) | Playwright Chromium 1280×800, every push | Every step below passes, no console errors |
 | **L3 E2E mobile** | Same click-through on iPhone and Android sizes | Playwright WebKit "iPhone 14", Chromium "Pixel 7", every push | Same as L2 plus the mobile UI rules |
 | **L4 Real model** | MediaPipe Face Landmarker loads and runs on a fake camera feed | Chromium with fake media device, every push | Model loads in under 30 s; no-face feed gives "Face not visible" without crashing; overlay canvas is drawn |

@@ -63,7 +63,7 @@ The full plan with expected results is in [TESTPLAN.md](TESTPLAN.md).
 
 | Level | What | Where |
 |---|---|---|
-| L1 | Gaze maths (features, calibration, labels, smoothing, events, flags) | `node --test tests/*.test.mjs`, [CI](.github/workflows/ci.yml) |
+| L1 | Gaze maths (features, calibration, labels, smoothing, events, flags), the camera loop, and a geometry test: MediaPipe's canonical 3-D face turned and tilted by known angles (head 35° left → *left*, phone in the lap → *down*, all screen corners → *on screen*) | `node --test tests/*.test.mjs`, [CI](.github/workflows/ci.yml) |
 | L2 | Full click-through, desktop Chromium 1280×800, with an automated accessibility check (axe-core, WCAG 2.1 AA) on every page; failure paths: camera denied, browser storage blocked | [`tests/e2e/run.mjs`](tests/e2e/run.mjs), [E2E](.github/workflows/e2e.yml) |
 | L3 | Same click-through on iPhone 14 (WebKit) and Pixel 7, plus mobile UI rules | [E2E](.github/workflows/e2e.yml) |
 | L4 | Real Face Landmarker in Chromium and WebKit with a fake camera: loads from every source (WebKit proves the GPU→CPU fallback), no crash without a face | [`tests/e2e/model.mjs`](tests/e2e/model.mjs) |
