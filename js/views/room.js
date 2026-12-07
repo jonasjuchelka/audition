@@ -194,7 +194,9 @@ export function renderRoom(app) {
         video.srcObject = S.stream;
         await video.play().catch(() => {});
         await waitForVideo(video);
-        $("#cam").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+        const fitPreview = () => { if (video.videoWidth) $("#cam").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`; };
+        fitPreview();
+        video.onresize = fitPreview; // phone rotated: the camera frame changes shape
         $("#camOff").hidden = true;
         stageBusy("Loading the gaze model (about 4 MB, first time only)…");
         S.engine = await modelP;
