@@ -17,7 +17,7 @@ jobs:
           python3 - <<'PY'
           import segno
           qr = segno.make("https://jonasjuchelka.com/audition/#/room", error="m")
-          qr.save("assets/qr.svg", scale=6, border=2, dark="#0f1f33", light="#ffffff", xmldecl=False, svgns=True, title="QR code: jonasjuchelka.com/audition")
+          qr.save("assets/qr.svg", scale=6, border=2, dark="#0f1f33", light="#ffffff", xmldecl=False, svgns=True, omitsize=True, title="QR code: jonasjuchelka.com/audition")
           PY
           head -c 300 assets/qr.svg
       - run: |
