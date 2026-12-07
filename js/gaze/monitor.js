@@ -5,8 +5,9 @@ import { EYE_RING_R, EYE_RING_L, FACE_OVAL } from "./mesh.js";
 const COLORS = { screen: "#10b981", left: "#f59e0b", right: "#f59e0b", up: "#f59e0b", down: "#f59e0b", no_face: "#94a3b8" };
 
 export class GazeMonitor {
-  constructor({ engine, video, canvas, fps = 10, onFrame = () => {} }) {
-    Object.assign(this, { engine, video, canvas, fps, onFrame });
+  /** adjust(label, now) may relabel a frame before it is recorded (e.g. keyboard glances while typing). */
+  constructor({ engine, video, canvas, fps = 10, onFrame = () => {}, adjust = null }) {
+    Object.assign(this, { engine, video, canvas, fps, onFrame, adjust });
     this.box = DEFAULT_BOX; this.samples = []; this.running = false; this.t0 = null;
     this.collect = null; this.last = { label: "no_face", point: null, f: null };
   }
@@ -28,8 +29,9 @@ export class GazeMonitor {
     try { lm = this.engine.detect(this.video, now); } catch (error) { console.warn("[gaze] detect failed", error); }
     const f = features(lm);
     const point = gazePoint(f);
-    const label = classify(point, this.box);
-    this.last = { label, point, f, lm };
+    const raw = classify(point, this.box);
+    const label = this.adjust ? this.adjust(raw, now) : raw;
+    this.last = { label, raw, point, f, lm };
     if (this.collect) this.collect.push(point);
     if (this.t0 !== null) this.samples.push({ t: Math.round(now - this.t0), label, x: point ? +point.x.toFixed(3) : null, y: point ? +point.y.toFixed(3) : null });
     this.draw(lm, label);

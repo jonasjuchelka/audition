@@ -46,7 +46,9 @@ export function gazePoint(f, w = { head: 1.0, eye: 0.6 }) {
  * Calibration: the candidate looks at the centre and the four corners of the screen.
  * Returns the screen region in gaze space (min/max per axis) plus a margin.
  */
-export function calibrate(points, { margin = 0.08, minSpan = 0.12 } = {}) {
+// minSpan keeps the box from getting tiny on small screens (phones), where landmark jitter alone would
+// otherwise cause false look-aways.
+export function calibrate(points, { margin = 0.08, minSpan = 0.24 } = {}) {
   const pts = points.filter(Boolean);
   if (pts.length < 5) return null;
   const xs = pts.map(p => p.x).sort((a, b) => a - b);

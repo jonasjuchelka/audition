@@ -78,3 +78,9 @@ test("summary and review flags", () => {
   const calm = summarize(Array.from({ length: 100 }, (_, i) => ({ t: i * 100, label: "screen" })));
   assert.deepEqual(reviewFlags(calm).map(f => f.level), ["ok"]);
 });
+
+test("calibration box never gets smaller than the minimum (small phone screens)", () => {
+  const p = gazePoint(features(face()));
+  const box = calibrate([p, p, p, p, p]);
+  assert.ok(Math.abs(box.hx - 0.2) < 1e-9 && Math.abs(box.hy - 0.2) < 1e-9);
+});

@@ -47,6 +47,7 @@ export function renderHome(app) {
         <li>Head turn and tilt plus the iris position inside each eye give one gaze point.</li>
         <li>A short calibration (centre and four corners) tells the app where the screen is for this person.</li>
         <li>Off-screen for 1.5 seconds or longer counts as a look-away, with its direction. A face that is not visible is counted separately, never as a look-away.</li>
+        <li>Looking down while typing is a glance at the keyboard and is not counted.</li>
       </ul>
     </div>
     <div class="card">

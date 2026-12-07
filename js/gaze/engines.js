@@ -19,29 +19,41 @@ export async function createMediaPipeEngine({ onStatus = () => {}, sources = MED
       const vision = await import(/* @vite-ignore */ src.base + (src.bundle || "vision_bundle.mjs"));
       const fileset = await vision.FilesetResolver.forVisionTasks(src.base + "wasm");
       const modelAssetPath = src.model.startsWith("http") ? src.model : src.base + src.model;
-      let landmarker;
-      for (const delegate of ["GPU", "CPU"]) {
-        try {
-          landmarker = await vision.FaceLandmarker.createFromOptions(fileset, {
-            baseOptions: { modelAssetPath, delegate }, runningMode: "VIDEO", numFaces: 1,
-            outputFaceBlendshapes: false, outputFacialTransformationMatrixes: false,
-          });
-          break;
-        } catch (error) { lastError = error; }
+      const make = delegate => vision.FaceLandmarker.createFromOptions(fileset, {
+        baseOptions: { modelAssetPath, delegate }, runningMode: "VIDEO", numFaces: 1,
+        outputFaceBlendshapes: false, outputFacialTransformationMatrixes: false,
+      });
+      let landmarker, delegate;
+      for (const d of ["GPU", "CPU"]) {
+        try { landmarker = await make(d); delegate = d; break; } catch (error) { lastError = error; }
       }
       if (!landmarker) throw lastError;
       onStatus(`Gaze model ready (${src.label}).`);
-      let lastTs = 0;
-      return {
-        name: "mediapipe", source: src.label,
+      let lastTs = 0, errors = 0, switching = false;
+      const engine = {
+        name: "mediapipe", source: src.label, delegate,
         detect(video, now) {
-          if (!video || video.readyState < 2) return null;
+          if (!video || video.readyState < 2 || switching) return null;
           const ts = Math.max(now, lastTs + 1); lastTs = ts;
-          const result = landmarker.detectForVideo(video, ts);
-          return result?.faceLandmarks?.[0] ?? null;
+          try {
+            const result = landmarker.detectForVideo(video, ts);
+            errors = 0;
+            return result?.faceLandmarks?.[0] ?? null;
+          } catch (error) {
+            // Some phones create the GPU delegate but fail while running it: switch to CPU once.
+            if (++errors >= 3 && delegate === "GPU" && !switching) {
+              switching = true;
+              console.warn("[gaze] GPU delegate keeps failing, switching to CPU", error);
+              make("CPU").then(l => { try { landmarker.close(); } catch { /* ignore */ } landmarker = l; delegate = engine.delegate = "CPU"; errors = 0; })
+                .catch(e => console.warn("[gaze] CPU fallback failed", e))
+                .finally(() => { switching = false; });
+            }
+            throw error;
+          }
         },
         close() { try { landmarker.close(); } catch { /* already closed */ } },
       };
+      return engine;
     } catch (error) {
       lastError = error;
       console.warn(`[gaze] ${src.label} failed:`, error?.message || error);

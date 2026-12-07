@@ -7,6 +7,7 @@ import { calibrate, DEFAULT_BOX, smooth, summarize, reviewFlags } from "../gaze/
 
 const PASTE_FLAG_CHARS = 80;
 const FOCUS_FLAG_MS = 2000;
+const TYPING_GRACE_MS = 1500; // looking down within 1.5 s of a key press is a keyboard glance, not a look-away
 
 export function renderRoom(app) {
   const cfg = store.config();
@@ -17,7 +18,7 @@ export function renderRoom(app) {
     useStub: params.engine === "stub", engine: null, monitor: null, stream: null, gaze: false,
     phase: "consent", t0: null, phaseStart: null, technicalAt: null, calibrated: false, box: DEFAULT_BOX,
     answers: cfg.behavioral.map(() => ""), code: cfg.starter, notes: "", integrity: [],
-    hiddenAt: null, blurAt: null, timer: null, dead: false, lastCount: 0,
+    hiddenAt: null, blurAt: null, timer: null, dead: false, lastCount: 0, lastKeyAt: -1e9,
   };
   const rel = () => (S.t0 === null ? 0 : performance.now() - S.t0);
 
@@ -199,7 +200,10 @@ export function renderRoom(app) {
       }
       if (S.dead) return stopGaze();
       $("#srcText").textContent = S.engine.name === "stub" ? "Simulated camera" : `Face Landmarker (${S.engine.source})`;
-      S.monitor = new GazeMonitor({ engine: S.engine, video, canvas: overlay, onFrame: onFrame });
+      S.monitor = new GazeMonitor({
+        engine: S.engine, video, canvas: overlay, onFrame,
+        adjust: (label, now) => (label === "down" && now - S.lastKeyAt < TYPING_GRACE_MS ? "screen" : label),
+      });
       S.monitor.box = S.box;
       S.monitor.start();
       S.gaze = true;
@@ -275,6 +279,7 @@ export function renderRoom(app) {
     $("#rbCount").hidden = !S.gaze;
     stageBehavioral();
     stage.addEventListener("paste", onPaste);
+    stage.addEventListener("keydown", onKey);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onBlur);
     window.addEventListener("focus", onFocus);
@@ -311,6 +316,7 @@ export function renderRoom(app) {
     return summarize(raw.map((s, i) => ({ t: s.t, label: labels[i] }))).look_away_count;
   }
 
+  function onKey() { S.lastKeyAt = performance.now(); }
   function onPaste(e) {
     const text = e.clipboardData?.getData("text") ?? "";
     if (text.length >= PASTE_FLAG_CHARS) {
@@ -336,6 +342,7 @@ export function renderRoom(app) {
   function detachAudition() {
     clearInterval(S.timer); S.timer = null;
     stage.removeEventListener("paste", onPaste);
+    stage.removeEventListener("keydown", onKey);
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("blur", onBlur);
     window.removeEventListener("focus", onFocus);
@@ -373,8 +380,9 @@ export function renderRoom(app) {
   }
 
   /* ---------- live display ---------- */
-  function onFrame({ label, point, f }) {
+  function onFrame({ label, raw, point, f }) {
     if (S.phase === "calibrating") setChip("screen", "Calibrating…");
+    else if (raw === "down" && label === "screen") setChip("screen", "Typing: keyboard glances are fine");
     else setChip(label, LABEL_TEXT[label]);
     drawMap(point, label);
     const nums = $("#nums");

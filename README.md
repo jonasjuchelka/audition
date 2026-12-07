@@ -44,8 +44,8 @@ flowchart LR
 
 1. **Landmarks.** Google's [MediaPipe Face Landmarker](https://ai.google.dev/edge/mediapipe/solutions/vision/face_landmarker) runs in the browser through WebAssembly (GPU when available, CPU otherwise) about 10 times a second. The model files are self-hosted in `vendor/mediapipe/` with two pinned CDN versions as fallback.
 2. **Features.** Head yaw is where the nose tip sits between the cheeks, pitch is where it sits between forehead and chin, and the iris position is measured inside each eye's corners and lids. Gaze point = head + 0.6 × eyes.
-3. **Calibration.** The candidate looks at the centre and the four corners. The 5th to 95th percentile of the gaze points plus a margin becomes this person's screen box. Skipping uses a default box.
-4. **Labels.** Each frame is *on screen*, *left / right / up / down* or *face not visible*, smoothed with a 5-frame majority vote.
+3. **Calibration.** The candidate looks at the centre and the four corners. The 5th to 95th percentile of the gaze points plus a margin becomes this person's screen box (with a minimum size, so small phone screens do not cause false alarms). Skipping uses a default box.
+4. **Labels.** Each frame is *on screen*, *left / right / up / down* or *face not visible*, smoothed with a 5-frame majority vote. Looking down within 1.5 s of a key press counts as a keyboard glance, not a look-away.
 5. **Events and flags.** Off screen for 1.5 s or longer is a look-away. Review flags: on screen below 70 %, five or more look-aways, or one longer than 8 s. Integrity flags: a paste of 80 or more characters, leaving the page, losing window focus for 2 s or longer.
 
 The maths is in [`js/gaze/logic.js`](js/gaze/logic.js) (pure functions, unit-tested); the camera loop and overlay are in [`js/gaze/monitor.js`](js/gaze/monitor.js).
