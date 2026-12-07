@@ -1,7 +1,7 @@
 // Offline support for demos on bad Wi-Fi.
 // App files: network first (always fresh when online), cache as fallback.
 // vendor/ (model + WebAssembly, versioned): cache first, stored on first use.
-const CACHE = "audition-v2";
+const CACHE = "audition-v3";
 const VENDOR_CACHE = "audition-vendor-v1"; // kept across app versions, so the model is not downloaded again
 const CORE = [
   "./", "index.html", "assets/app.css", "assets/favicon.svg", "assets/qr.svg",
@@ -26,7 +26,9 @@ async function networkFirst(request) {
   const cache = await caches.open(CACHE);
   try {
     const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000));
-    const response = await Promise.race([fetch(request), timeout]);
+    // Revalidate with the server (ETag), so a fresh deploy never mixes with 10-minute-old cached modules.
+    const fresh = request.mode === "navigate" ? request : new Request(request, { cache: "no-cache" });
+    const response = await Promise.race([fetch(fresh), timeout]);
     if (response.ok) cache.put(request, response.clone());
     return response;
   } catch (error) {
