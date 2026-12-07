@@ -227,6 +227,13 @@ pre.codeview { background: #0f1b2b; color: #e2e8f0; border-radius: 10px; padding
   .room-grid { grid-template-columns: 320px minmax(0, 1fr); align-items: start; }
   .cam-card { grid-template-columns: 1fr; position: sticky; top: 76px; }
 }
+@media (min-width: 900px) {
+  #app.bigcam { max-width: 1480px; }
+  #app.bigcam .room-grid { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); }
+  #app.bigcam .cam-card { grid-template-columns: minmax(0, 1.8fr) minmax(0, 1fr); }
+}
+.bigtoggle { font-size: .85rem; min-height: 36px; }
+@media (max-width: 899px) { .bigtoggle { display: none; } }
 @media (max-width: 899px) {
   #app[data-phase="consent"] .cam-card, #app[data-phase="error"] .cam-card { display: none; }
   #app[data-phase="behavioral"] .cam-card .kv, #app[data-phase="technical"] .cam-card .kv,

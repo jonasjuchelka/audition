@@ -37,6 +37,7 @@ export function renderRoom(app) {
       <div class="cam-info">
         <canvas id="gazemap" class="gazemap" width="300" height="210" role="img" aria-label="Gaze map: the box is the screen, the dot is where you look"></canvas>
         <dl class="kv"><dt>Model</dt><dd id="srcText">Not loaded</dd><dt>Calibration</dt><dd id="calText">Not yet</dd></dl>
+        <button class="linkish bigtoggle" id="bigBtn" type="button">Larger camera view</button>
       </div>
       <details class="howto">
         <summary>How the gaze check works</summary>
@@ -444,12 +445,22 @@ export function renderRoom(app) {
     g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
   }
 
+  // Larger camera view for presenting on a projector (remembered in this browser).
+  const setBig = on => {
+    app.classList.toggle("bigcam", on);
+    $("#bigBtn").textContent = on ? "Smaller camera view" : "Larger camera view";
+    try { localStorage.setItem("audition.bigcam", on ? "1" : "0"); } catch { /* ignore */ }
+  };
+  $("#bigBtn").onclick = () => setBig(!app.classList.contains("bigcam"));
+  try { if (localStorage.getItem("audition.bigcam") === "1") setBig(true); } catch { /* ignore */ }
+
   stageConsent();
   drawMap(null, "no_face");
 
   return () => {
     S.dead = true;
     delete app.dataset.phase;
+    app.classList.remove("bigcam");
     detachAudition();
     stopGaze();
     document.querySelector(".calib")?.remove();
