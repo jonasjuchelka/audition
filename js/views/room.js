@@ -441,7 +441,7 @@ export function renderRoom(app) {
   // The model loaded but cannot run in this browser (e.g. no WebGL): say so instead of "Face not visible".
   function onGazeError(error) {
     S.gazeError = { t: S.t0 === null ? null : Math.round(rel()), message: String(error?.message || error).slice(0, 160) };
-    const text = "The gaze model cannot run in this browser (graphics error). Try Safari or Chrome, or use the simulated camera.";
+    const text = `The gaze model cannot run in this browser (${/too slow/.test(S.gazeError.message) ? "too slow on this device" : "graphics error"}). Try Safari or Chrome, or use the simulated camera.`;
     if (["ready", "calibrated", "calibrating"].includes(S.phase)) { document.querySelector(".calib")?.remove(); stopGaze(); stageError(text); }
     else flash(text);
   }

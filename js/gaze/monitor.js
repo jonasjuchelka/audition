@@ -43,6 +43,11 @@ export class GazeMonitor {
     if (this.frames > 5) {
       const dt = performance.now() - t;
       this.cost = this.cost === undefined ? dt : 0.9 * this.cost + 0.1 * dt;
+      // Far too slow to be useful (and it would freeze typing): treat like a model that cannot run.
+      if (this.cost > 400 && this.frames > 10 && !this.engine.broken) {
+        this.engine.broken = true;
+        this.engine.lastError = new Error(`too slow on this device (${Math.round(this.cost)} ms per frame)`);
+      }
       if (!this.rateAt || now - this.rateAt > 1000) {
         const budget = 1000 / this.fps;
         if (this.cost > 0.6 * budget && this.fps > 4) { this.fps = Math.max(4, this.fps - 2); this.rateAt = now; console.info(`[gaze] slow device: ${this.fps} fps`); }

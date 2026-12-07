@@ -70,3 +70,11 @@ test("a slow first frame (warm-up) does not lower the frame rate", () => {
   for (let i = 0; i < 30; i++) m.step(i * 100);
   assert.equal(m.fps, 10);
 });
+
+test("a model that is far too slow is treated as unable to run", () => {
+  const engine = { detect: () => { const end = performance.now() + 450; while (performance.now() < end) { /* busy */ } return null; } };
+  const m = new GazeMonitor({ engine, video: null, canvas: null });
+  for (let i = 0; i < 12; i++) m.step(i * 1000);
+  assert.equal(engine.broken, true);
+  assert.match(engine.lastError.message, /too slow/);
+});
