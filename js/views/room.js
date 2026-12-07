@@ -1,0 +1,451 @@
+// Candidate room: consent -> camera + model -> calibration -> questions -> coding task -> report.
+import { store } from "../store.js";
+import { esc, clock, flash, params } from "../ui.js";
+import { createMediaPipeEngine, createStubEngine } from "../gaze/engines.js";
+import { GazeMonitor, LABEL_TEXT } from "../gaze/monitor.js";
+import { calibrate, DEFAULT_BOX, smooth, summarize, reviewFlags } from "../gaze/logic.js";
+
+const PASTE_FLAG_CHARS = 80;
+const FOCUS_FLAG_MS = 2000;
+
+export function renderRoom(app) {
+  const cfg = store.config();
+  const fast = params.fast;
+  const DUR = { behavioral: (fast ? 18 : cfg.behavioralSeconds) * 1000, technical: (fast ? 16 : cfg.technicalSeconds) * 1000 };
+  const CAL = fast ? { settle: 250, collect: 450 } : { settle: 650, collect: 1000 };
+  const S = {
+    useStub: params.engine === "stub", engine: null, monitor: null, stream: null, gaze: false,
+    phase: "consent", t0: null, phaseStart: null, technicalAt: null, calibrated: false, box: DEFAULT_BOX,
+    answers: cfg.behavioral.map(() => ""), code: cfg.starter, notes: "", integrity: [],
+    hiddenAt: null, blurAt: null, timer: null, dead: false, lastCount: 0,
+  };
+  const rel = () => (S.t0 === null ? 0 : performance.now() - S.t0);
+
+  app.innerHTML = `
+  ${fast ? `<p class="notice warn testmode">Test mode: shortened timers.</p>` : ""}
+  <div class="roombar" id="roombar">
+    <div class="rb-phase"><span class="rb-step" id="rbPhase">Not started</span><strong class="rb-timer" id="rbTimer">–:––</strong></div>
+    <span class="rb-count" id="rbCount" hidden>Look-aways: <b id="rbCountN">0</b></span>
+    <div class="chip" id="chip" role="status" aria-live="polite"><span class="dot"></span><span id="chipText">Camera off</span></div>
+  </div>
+  <div class="room-grid">
+    <aside class="card cam-card" aria-label="Camera and gaze check">
+      <div>
+        <div class="cam" id="cam"><video id="video" playsinline muted autoplay></video><div class="cam-off" id="camOff">Camera off</div><canvas id="overlay"></canvas></div>
+      </div>
+      <div class="cam-info">
+        <canvas id="gazemap" class="gazemap" width="300" height="210" role="img" aria-label="Gaze map: the box is the screen, the dot is where you look"></canvas>
+        <dl class="kv"><dt>Model</dt><dd id="srcText">Not loaded</dd><dt>Calibration</dt><dd id="calText">Not yet</dd></dl>
+      </div>
+      <details class="howto">
+        <summary>How the gaze check works</summary>
+        <p>A face model finds 478 points on your face, including the irises, about 10 times a second, here on your device.
+        Head turn plus iris position give one gaze point (the dot). The box is your screen, learned from the 5-dot calibration.
+        Video never leaves this device.</p>
+        <p class="nums" id="nums"></p>
+      </details>
+    </aside>
+    <div class="card stage" id="stage"></div>
+  </div>`;
+
+  const $ = s => app.querySelector(s);
+  const stage = $("#stage"), video = $("#video"), overlay = $("#overlay"), gazemap = $("#gazemap");
+
+  /* ---------- stages ---------- */
+  function stageConsent() {
+    S.phase = "consent"; app.dataset.phase = "consent";
+    stage.innerHTML = `
+      <p class="qnum">Candidate room</p>
+      <h2>${esc(cfg.role)} at ${esc(cfg.company)}</h2>
+      <p>About ${minutes(DUR.behavioral + DUR.technical)}: ${cfg.behavioral.length} short question${cfg.behavioral.length === 1 ? "" : "s"}, then a small coding task.</p>
+      <ul class="clean small" style="margin-bottom:14px">
+        <li>First, a 5-dot calibration so the app knows where your screen is.</li>
+        <li>During the audition the camera estimates where you look. The video is processed on this device and never uploaded.</li>
+        <li>The reviewer sees your answers, your code and a gaze summary. A person makes every decision.</li>
+      </ul>
+      <label class="check"><input type="checkbox" id="consent"> <span>I agree that the camera is used on this device for the gaze check during this audition.</span></label>
+      <div class="actions">
+        <button class="btn primary" id="startBtn" disabled>Start</button>
+      </div>
+      <p class="small" style="margin-top:10px">${S.useStub
+        ? "Simulated camera is on (demo mode): the gaze data will be scripted."
+        : `No camera? <button class="linkish" id="useSim">Use simulated camera (demo mode)</button>`}</p>`;
+    const consent = $("#consent"), start = $("#startBtn");
+    consent.onchange = () => { start.disabled = !consent.checked; };
+    start.onclick = () => startCamera();
+    const sim = $("#useSim");
+    if (sim) sim.onclick = () => { S.useStub = true; stageConsent(); $("#consent").checked = true; $("#startBtn").disabled = false; };
+  }
+
+  function stageBusy(text) {
+    app.dataset.phase = "starting";
+    stage.innerHTML = `<h2>Getting ready</h2><p class="status-line"><span class="spinner" aria-hidden="true"></span><span id="busyText">${esc(text)}</span></p>`;
+  }
+
+  function stageError(text) {
+    S.phase = "error"; app.dataset.phase = "error";
+    stage.innerHTML = `
+      <h2>The gaze check could not start</h2>
+      <p class="notice err" id="errText">${esc(text)}</p>
+      <div class="actions">
+        <button class="btn primary" id="simBtn">Use simulated camera (demo mode)</button>
+        <button class="btn secondary" id="retryBtn">Try again</button>
+        <button class="btn ghost" id="noGazeBtn">Continue without gaze check</button>
+      </div>`;
+    $("#simBtn").onclick = () => { S.useStub = true; startCamera(); };
+    $("#retryBtn").onclick = () => startCamera();
+    $("#noGazeBtn").onclick = () => { S.gaze = false; setChip(null, "Gaze check off"); $("#calText").textContent = "Not used"; startAudition(); };
+  }
+
+  function stageReady() {
+    S.phase = "ready"; app.dataset.phase = "ready";
+    stage.innerHTML = `
+      <h2>Camera ready</h2>
+      <p>Sit as you normally would and check that the chip above says <b>Looking at the screen</b>.</p>
+      <p>Next, a quick calibration: look at 5 dots, one after another (about ${Math.round((CAL.settle + CAL.collect) * 5 / 1000)} seconds). Keep your head natural.</p>
+      <div class="actions">
+        <button class="btn primary" id="calBtn">Start calibration</button>
+        <button class="btn ghost" id="skipBtn">Skip calibration</button>
+      </div>`;
+    $("#calBtn").onclick = () => runCalibration();
+    $("#skipBtn").onclick = () => { setCalibration(null, "Skipped (default box)"); stageCalibrated(); };
+  }
+
+  function stageCalibrated() {
+    S.phase = "calibrated"; app.dataset.phase = "ready";
+    stage.innerHTML = `
+      <p class="notice ok" id="calNotice">${S.calibrated ? "Calibrated." : "Using the default screen box."} The dot in the gaze map should sit inside the box while you look at the screen.</p>
+      <h2 style="margin-top:14px">Ready when you are</h2>
+      <p>The timer starts with the first question. The coding task follows automatically after ${clock(DUR.behavioral)}.</p>
+      <div class="actions">
+        <button class="btn primary" id="goBtn">Begin audition</button>
+        <button class="btn ghost" id="recalBtn">Calibrate again</button>
+      </div>`;
+    $("#goBtn").onclick = () => startAudition();
+    $("#recalBtn").onclick = () => runCalibration();
+  }
+
+  function stageBehavioral() {
+    app.dataset.phase = "behavioral";
+    stage.innerHTML = `
+      <p class="qnum">Part 1 of 2 · Questions</p>
+      <h2>Tell us how you work</h2>
+      <p class="small">Answer in a few sentences. You can move on early.</p>
+      ${cfg.behavioral.map((q, i) => `
+        <div class="qblock"><label for="ans-${i}"><span class="small">Question ${i + 1}</span><br>${esc(q)}</label>
+        <textarea class="field" id="ans-${i}" data-field="answer ${i + 1}" rows="4">${esc(S.answers[i])}</textarea></div>`).join("")}
+      <div class="actions"><button class="btn primary" id="nextBtn">Continue to coding task</button></div>`;
+    stage.querySelectorAll("textarea").forEach((t, i) => { t.oninput = () => { S.answers[i] = t.value; }; });
+    $("#nextBtn").onclick = () => toTechnical();
+  }
+
+  function stageTechnical() {
+    app.dataset.phase = "technical";
+    stage.innerHTML = `
+      <p class="qnum">Part 2 of 2 · Coding task</p>
+      <h2>Fix the function</h2>
+      <p class="task">${esc(cfg.task)}</p>
+      <label for="code" style="margin-top:14px">Code <span class="small">(Tab indents; press Esc, then Tab, to leave the editor)</span></label>
+      <textarea id="code" class="field code" data-field="code editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="10">${esc(S.code)}</textarea>
+      <label for="notes" style="margin-top:14px">Notes</label>
+      <textarea id="notes" class="field" data-field="notes" rows="3" placeholder="What was wrong and how you fixed it">${esc(S.notes)}</textarea>
+      <div class="actions"><button class="btn primary" id="submitBtn">Submit audition</button></div>`;
+    const code = $("#code"), notes = $("#notes");
+    let escaped = false;
+    code.addEventListener("keydown", e => {
+      if (e.key === "Escape") { escaped = true; return; }
+      if (e.key === "Tab" && !e.shiftKey && !escaped) {
+        e.preventDefault();
+        code.setRangeText("    ", code.selectionStart, code.selectionEnd, "end");
+        S.code = code.value;
+      }
+      if (e.key !== "Tab") escaped = false;
+    });
+    code.oninput = () => { S.code = code.value; };
+    notes.oninput = () => { S.notes = notes.value; };
+    $("#submitBtn").onclick = () => submit("button");
+  }
+
+  /* ---------- camera, model, monitor ---------- */
+  async function startCamera() {
+    stopGaze();
+    S.phase = "starting";
+    try {
+      if (S.useStub) {
+        stageBusy("Starting simulated camera…");
+        S.engine = createStubEngine();
+        $("#camOff").textContent = "Simulated camera";
+        $("#camOff").classList.add("sim");
+      } else {
+        if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
+          throw new Error("The camera needs a secure (https) page and a browser that allows camera access.");
+        }
+        stageBusy("Asking for the camera…");
+        const modelP = createMediaPipeEngine({ onStatus: t => { const b = $("#busyText"); if (b && S.stream) b.textContent = t; } });
+        modelP.catch(() => {}); // handled below
+        try {
+          S.stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: "user", width: { ideal: 640 }, height: { ideal: 480 } }, audio: false });
+        } catch (error) {
+          modelP.then(engine => engine.close(), () => {});
+          throw new Error(cameraMessage(error));
+        }
+        video.srcObject = S.stream;
+        await video.play().catch(() => {});
+        await waitForVideo(video);
+        $("#cam").style.aspectRatio = `${video.videoWidth} / ${video.videoHeight}`;
+        $("#camOff").hidden = true;
+        stageBusy("Loading the gaze model (about 4 MB, first time only)…");
+        S.engine = await modelP;
+      }
+      if (S.dead) return stopGaze();
+      $("#srcText").textContent = S.engine.name === "stub" ? "Simulated camera" : `Face Landmarker (${S.engine.source})`;
+      S.monitor = new GazeMonitor({ engine: S.engine, video, canvas: overlay, onFrame: onFrame });
+      S.monitor.box = S.box;
+      S.monitor.start();
+      S.gaze = true;
+      stageReady();
+    } catch (error) {
+      console.warn("[room] start failed", error);
+      stopGaze();
+      stageError(error?.message || String(error));
+    }
+  }
+
+  function stopGaze() {
+    S.monitor?.stop(); S.monitor = null;
+    try { S.engine?.close(); } catch { /* ignore */ }
+    S.engine = null;
+    S.stream?.getTracks().forEach(t => t.stop()); S.stream = null;
+    if (video) video.srcObject = null;
+  }
+
+  /* ---------- calibration ---------- */
+  async function runCalibration() {
+    if (!S.monitor) return;
+    S.phase = "calibrating";
+    const layer = document.createElement("div");
+    layer.className = "calib"; layer.setAttribute("role", "dialog"); layer.setAttribute("aria-label", "Calibration");
+    layer.innerHTML = `<div class="calib-text">Look at the dot<span id="calStep">1 of 5</span></div><div class="calib-dot"></div><button class="btn ghost calib-skip">Skip</button>`;
+    document.body.append(layer);
+    const dot = layer.querySelector(".calib-dot");
+    let skipped = false;
+    layer.querySelector(".calib-skip").onclick = () => { skipped = true; };
+    // Screen positions (fractions) and the matching stub target (+x = candidate's left).
+    const targets = [[0.5, 0.5], [0.1, 0.14], [0.9, 0.14], [0.9, 0.86], [0.1, 0.86]];
+    const points = [];
+    for (let i = 0; i < targets.length && !skipped && !S.dead; i++) {
+      const [fx, fy] = targets[i];
+      dot.style.left = `${fx * 100}%`; dot.style.top = `${fy * 100}%`;
+      layer.querySelector("#calStep").textContent = `${i + 1} of ${targets.length}`;
+      S.engine.setTarget?.({ x: (0.5 - fx) * 2, y: (fy - 0.5) * 2 });
+      dot.classList.remove("collect");
+      await sleep(CAL.settle);
+      dot.classList.add("collect");
+      S.monitor.collect = [];
+      await sleep(CAL.collect);
+      points.push(...S.monitor.collect.filter(Boolean));
+      S.monitor.collect = null;
+    }
+    S.engine?.setTarget?.(null);
+    layer.remove();
+    if (S.dead) return;
+    if (skipped) setCalibration(null, "Skipped (default box)");
+    else {
+      const box = calibrate(points);
+      if (box) setCalibration(box, `5-point (${points.length} frames)`);
+      else { setCalibration(null, "Failed, default box"); flash("Calibration needs a visible face. Using the default box."); }
+    }
+    stageCalibrated();
+  }
+
+  function setCalibration(box, text) {
+    S.calibrated = Boolean(box);
+    S.box = box || DEFAULT_BOX;
+    if (S.monitor) S.monitor.box = S.box;
+    $("#calText").textContent = text;
+  }
+
+  /* ---------- audition ---------- */
+  function startAudition() {
+    S.engine?.reset?.();
+    S.t0 = performance.now();
+    S.monitor?.record(S.t0);
+    S.phase = "behavioral"; S.phaseStart = S.t0;
+    $("#rbPhase").textContent = "Questions";
+    $("#rbCount").hidden = !S.gaze;
+    stageBehavioral();
+    stage.addEventListener("paste", onPaste);
+    document.addEventListener("visibilitychange", onVisibility);
+    window.addEventListener("blur", onBlur);
+    window.addEventListener("focus", onFocus);
+    S.timer = setInterval(tick, 250);
+    tick();
+    window.scrollTo({ top: 0 });
+  }
+
+  function toTechnical() {
+    if (S.phase !== "behavioral") return;
+    S.technicalAt = rel();
+    S.phase = "technical"; S.phaseStart = performance.now();
+    $("#rbPhase").textContent = "Coding task";
+    stageTechnical();
+    window.scrollTo({ top: 0 });
+  }
+
+  function tick() {
+    if (S.phase !== "behavioral" && S.phase !== "technical") return;
+    const left = DUR[S.phase] - (performance.now() - S.phaseStart);
+    $("#rbTimer").textContent = clock(left);
+    $("#roombar").classList.toggle("low", left < 10000);
+    if (S.monitor) {
+      const n = liveCount();
+      if (n !== S.lastCount) { S.lastCount = n; $("#rbCountN").textContent = n; }
+    }
+    if (left <= 0) { if (S.phase === "behavioral") toTechnical(); else submit("time"); }
+  }
+
+  function liveCount() {
+    const raw = S.monitor.samples;
+    if (raw.length < 3) return 0;
+    const labels = smooth(raw.map(s => s.label));
+    return summarize(raw.map((s, i) => ({ t: s.t, label: labels[i] }))).look_away_count;
+  }
+
+  function onPaste(e) {
+    const text = e.clipboardData?.getData("text") ?? "";
+    if (text.length >= PASTE_FLAG_CHARS) {
+      S.integrity.push({ type: "paste", t: Math.round(rel()), chars: text.length, field: e.target?.dataset?.field || "answer" });
+      flash(`Large paste noted (${text.length} characters).`);
+    }
+  }
+  function onVisibility() {
+    if (document.visibilityState === "hidden") {
+      if (S.hiddenAt === null) { S.hiddenAt = rel(); S.monitor?.mark("no_face"); }
+    } else if (S.hiddenAt !== null) {
+      S.integrity.push({ type: "left_page", t: Math.round(S.hiddenAt), duration_ms: Math.round(rel() - S.hiddenAt) });
+      S.hiddenAt = null;
+    }
+  }
+  function onBlur() { if (document.visibilityState === "visible" && S.blurAt === null) S.blurAt = rel(); }
+  function onFocus() {
+    if (S.blurAt === null) return;
+    const d = rel() - S.blurAt;
+    if (d >= FOCUS_FLAG_MS && S.hiddenAt === null) S.integrity.push({ type: "focus_lost", t: Math.round(S.blurAt), duration_ms: Math.round(d) });
+    S.blurAt = null;
+  }
+  function detachAudition() {
+    clearInterval(S.timer); S.timer = null;
+    stage.removeEventListener("paste", onPaste);
+    document.removeEventListener("visibilitychange", onVisibility);
+    window.removeEventListener("blur", onBlur);
+    window.removeEventListener("focus", onFocus);
+  }
+
+  function submit(reason) {
+    if (S.phase !== "behavioral" && S.phase !== "technical") return;
+    const end = Math.round(rel());
+    if (S.phase === "behavioral") S.technicalAt = end;
+    if (S.hiddenAt !== null) onVisibility();
+    S.phase = "done";
+    detachAudition();
+    const raw = S.monitor ? S.monitor.stopRecording() : [];
+    const labels = smooth(raw.map(s => s.label));
+    const samples = raw.map((s, i) => ({ ...s, label: labels[i] }));
+    const summary = summarize(samples);
+    const result = {
+      version: 1,
+      created_at: new Date().toISOString(),
+      company: cfg.company, role: cfg.role,
+      engine: S.gaze && S.engine ? { name: S.engine.name, source: S.engine.source } : null,
+      calibration: S.gaze ? (S.calibrated ? { ...S.box } : { default: true, ...DEFAULT_BOX }) : null,
+      phases: { technical_start_ms: Math.round(S.technicalAt ?? end), end_ms: end },
+      durations_ms: DUR, submitted_by: reason, test_mode: fast,
+      answers: cfg.behavioral.map((q, i) => ({ question: q, answer: S.answers[i] || "" })),
+      task: cfg.task, code: S.code, notes: S.notes,
+      gaze_available: S.gaze && samples.length > 0,
+      samples, summary,
+      gaze_flags: S.gaze && samples.length ? reviewFlags(summary) : [{ level: "info", text: "Gaze check unavailable: the camera was not used." }],
+      integrity: S.integrity,
+    };
+    store.saveResult(result);
+    stopGaze();
+    location.hash = "#/report";
+  }
+
+  /* ---------- live display ---------- */
+  function onFrame({ label, point, f }) {
+    if (S.phase === "calibrating") setChip("screen", "Calibrating…");
+    else setChip(label, LABEL_TEXT[label]);
+    drawMap(point, label);
+    const nums = $("#nums");
+    if (nums && nums.closest("details")?.open) {
+      nums.textContent = f
+        ? `head yaw ${f.yaw.toFixed(2)} · pitch ${f.pitch.toFixed(2)} · iris x ${f.irisX.toFixed(2)} · y ${f.irisY.toFixed(2)}`
+        : "no face";
+    }
+  }
+
+  let lastChip = "";
+  function setChip(label, text) {
+    const cls = label === "screen" ? "screen" : label && label !== "no_face" ? "away" : "";
+    const key = cls + text;
+    if (key === lastChip) return;
+    lastChip = key;
+    const chip = $("#chip");
+    chip.className = `chip ${cls}`;
+    $("#chipText").textContent = text;
+  }
+
+  function drawMap(point, label) {
+    const c = gazemap, g = c.getContext("2d");
+    const w = c.width, h = c.height, box = S.box;
+    g.clearRect(0, 0, w, h);
+    // View: the screen box sits in the middle, about 45% of the map. x is flipped so "left" is drawn on the left.
+    const sx = (w * 0.45) / (2 * box.hx), sy = (h * 0.45) / (2 * box.hy);
+    const X = x => w / 2 - (x - box.cx) * sx, Y = y => h / 2 + (y - box.cy) * sy;
+    g.setLineDash([6, 5]); g.strokeStyle = "#64748b"; g.lineWidth = 2;
+    g.strokeRect(X(box.cx + box.hx), Y(box.cy - box.hy), 2 * box.hx * sx, 2 * box.hy * sy);
+    g.setLineDash([]);
+    g.fillStyle = "#64748b"; g.font = "600 15px system-ui, sans-serif"; g.textAlign = "center";
+    g.fillText("screen", w / 2, Y(box.cy - box.hy) - 8);
+    if (!point) { g.fillStyle = "#94a3b8"; g.fillText("no face", w / 2, h / 2 + 5); return; }
+    const px = Math.max(10, Math.min(w - 10, X(point.x))), py = Math.max(10, Math.min(h - 10, Y(point.y)));
+    g.beginPath(); g.arc(px, py, 9, 0, Math.PI * 2);
+    g.fillStyle = label === "screen" ? "#10b981" : "#f59e0b"; g.fill();
+    g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
+  }
+
+  stageConsent();
+  drawMap(null, "no_face");
+
+  return () => {
+    S.dead = true;
+    delete app.dataset.phase;
+    detachAudition();
+    stopGaze();
+    document.querySelector(".calib")?.remove();
+  };
+}
+
+function cameraMessage(error) {
+  const name = error?.name || "";
+  if (name === "NotAllowedError" || name === "SecurityError") return "Camera access was blocked. Allow the camera for this site in your browser settings, or continue with the simulated camera.";
+  if (name === "NotFoundError" || name === "OverconstrainedError") return "No camera was found on this device.";
+  if (name === "NotReadableError") return "The camera is busy in another app. Close it there and try again.";
+  return `The camera could not start (${name || error?.message || "unknown error"}).`;
+}
+
+function waitForVideo(video, ms = 8000) {
+  if (video.readyState >= 2 && video.videoWidth) return Promise.resolve();
+  return new Promise((resolve, reject) => {
+    const t = setTimeout(() => reject(new Error("The camera did not deliver a picture.")), ms);
+    video.addEventListener("loadeddata", () => { clearTimeout(t); resolve(); }, { once: true });
+  });
+}
+
+function minutes(ms) {
+  const m = Math.max(1, Math.round(ms / 60000));
+  return `${m} minute${m === 1 ? "" : "s"}`;
+}
+
+const sleep = ms => new Promise(r => setTimeout(r, ms));

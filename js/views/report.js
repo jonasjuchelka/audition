@@ -1,0 +1,166 @@
+// Reviewer report: summary tiles, gaze timeline, events, flags, answers and code.
+import { store } from "../store.js";
+import { esc, stamp, secs } from "../ui.js";
+import { segment } from "../gaze/logic.js";
+import { LABEL_TEXT } from "../gaze/monitor.js";
+
+const FILL = { screen: "#10b981", left: "#f59e0b", right: "#f59e0b", up: "#f59e0b", down: "#f59e0b", no_face: "#94a3b8" };
+const DIR = { left: "left", right: "right", up: "up", down: "down" };
+
+export function renderReport(app) {
+  const r = store.result();
+  if (!r) {
+    app.innerHTML = `<div class="card empty"><h1>No report yet</h1>
+      <p class="lede" style="margin:0 auto 12px">A report appears here after a candidate submits an audition in this browser.</p>
+      <div class="cta" style="justify-content:center"><a class="btn primary" href="#/room">Open the candidate room</a><a class="btn ghost" href="#/setup">Set up an audition</a></div></div>`;
+    return;
+  }
+  const s = r.summary || {};
+  const sim = r.engine?.name === "stub";
+  const total = Math.max(r.phases?.end_ms || 0, r.samples?.length ? r.samples[r.samples.length - 1].t : 0, 1);
+  const lookAways = (s.events || []).filter(e => e.type === "look_away");
+  const dirCounts = lookAways.reduce((a, e) => ((a[e.direction] = (a[e.direction] || 0) + 1), a), {});
+  const dirText = Object.entries(dirCounts).map(([d, n]) => `${DIR[d]} ${n}`).join(", ");
+  const integrityFlags = (r.integrity || []).map(integrityText);
+  const created = new Date(r.created_at);
+
+  const events = [
+    ...(s.events || []).map(e => ({
+      t: e.start, dur: e.duration_ms,
+      what: e.type === "look_away" ? `Looked away (${DIR[e.direction]})` : "Face not visible",
+      kind: e.type === "look_away" ? "away" : "missing",
+    })),
+    ...(r.integrity || []).map(i => ({ t: i.t, dur: i.duration_ms ?? null, what: integrityText(i).short, kind: "integrity" })),
+  ].sort((a, b) => a.t - b.t);
+
+  app.innerHTML = `
+  <div class="report-head">
+    <div>
+      <p class="eyebrow" style="margin-bottom:4px">Audition report</p>
+      <h1 style="margin-bottom:4px">${esc(r.role)} · ${esc(r.company)}</h1>
+      <p class="small" style="margin:0">${created.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · duration ${stamp(total)} · submitted ${r.submitted_by === "time" ? "when time ran out" : "by the candidate"}</p>
+    </div>
+    <div class="badges">
+      ${r.engine ? `<span class="badge${sim ? " sim" : ""}">${sim ? "Simulated camera: scripted gaze data" : `Face Landmarker · ${esc(r.engine.source)}`}</span>` : `<span class="badge">No camera</span>`}
+      ${r.calibration ? `<span class="badge">${r.calibration.default ? "Default screen box" : "5-point calibration"}</span>` : ""}
+      ${r.test_mode ? `<span class="badge sim">Test mode</span>` : ""}
+    </div>
+  </div>
+
+  <p class="notice">These are <b>signals for a human reviewer, not a decision</b>. Looking away can mean thinking, reading notes or a second monitor. Talk to the candidate before drawing conclusions.</p>
+
+  ${r.gaze_available ? `
+  <div class="tiles" id="tiles">
+    <div class="tile"><div class="v" data-k="on_screen">${s.on_screen_pct ?? "–"}%</div><div class="k">On screen (while the face was visible)</div></div>
+    <div class="tile"><div class="v" data-k="look_aways">${s.look_away_count ?? 0}</div><div class="k">Look-aways of 1.5 s or longer${dirText ? ` · ${esc(dirText)}` : ""}</div></div>
+    <div class="tile"><div class="v" data-k="longest">${secs(s.longest_away_ms || 0)}</div><div class="k">Longest look-away</div></div>
+    <div class="tile"><div class="v" data-k="face_visible">${s.face_visible_pct ?? "–"}%</div><div class="k">Face visible</div></div>
+  </div>
+
+  <section class="card" aria-labelledby="tlTitle">
+    <h2 id="tlTitle">Gaze timeline</h2>
+    <div class="legend"><span><i style="background:${FILL.screen}"></i>On screen</span><span><i style="background:${FILL.left}"></i>Looking away</span><span><i style="background:${FILL.no_face}"></i>Face not visible</span><span><i style="background:#0f1f33;height:4px;vertical-align:3px"></i>Integrity event</span></div>
+    <div class="timeline" id="timeline" style="padding-top:22px">
+      ${timelineSvg(r, total)}
+      <div class="tl-axis"><span>0:00</span><span>${stamp(total / 2)}</span><span>${stamp(total)}</span></div>
+    </div>
+  </section>` : `
+  <section class="card"><h2>Gaze check</h2><p class="notice warn">Gaze check unavailable: ${esc(r.gaze_flags?.[0]?.text?.replace(/^Gaze check unavailable: /, "") || "no gaze data.")}</p></section>`}
+
+  <div class="cols" style="margin-top:16px">
+    <section class="card">
+      <h2>Review flags</h2>
+      <ul class="flags" id="gazeFlags">${(r.gaze_flags || []).map(f => `<li><span class="lvl ${f.level}">${f.level === "ok" ? "OK" : f.level}</span><span>${esc(f.text)}</span></li>`).join("")}</ul>
+    </section>
+    <section class="card">
+      <h2>Integrity</h2>
+      <ul class="flags" id="integrityFlags">${integrityFlags.length
+        ? integrityFlags.map(f => `<li><span class="lvl ${f.level}">${f.level}</span><span>${esc(f.long)}</span></li>`).join("")
+        : `<li><span class="lvl ok">OK</span><span>No large pastes, the page stayed open.</span></li>`}</ul>
+    </section>
+  </div>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Events</h2>
+    ${events.length ? `<div style="overflow-x:auto"><table id="eventsTable"><thead><tr><th>Time</th><th>Event</th><th>Duration</th></tr></thead><tbody>
+      ${events.map(e => `<tr data-kind="${e.kind}"><td class="num">${stamp(e.t)}</td><td>${esc(e.what)}</td><td class="num">${e.dur == null ? "–" : secs(e.dur)}</td></tr>`).join("")}
+    </tbody></table></div>` : `<p class="small" style="margin:0">No look-aways, no missing face and no integrity events.</p>`}
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h2>Answers</h2>
+    ${(r.answers || []).map((a, i) => `<p style="margin:12px 0 0"><b>${i + 1}. ${esc(a.question)}</b></p><div class="answer">${a.answer ? esc(a.answer) : `<span class="small">(no answer)</span>`}</div>`).join("")}
+    <h2 style="margin-top:20px">Coding task</h2>
+    <p class="small">${esc(r.task)}</p>
+    <pre class="codeview" id="codeOut">${esc(r.code)}</pre>
+    <p style="margin:12px 0 0"><b>Notes</b></p>
+    <div class="answer">${r.notes ? esc(r.notes) : `<span class="small">(no notes)</span>`}</div>
+  </section>
+
+  <div class="actions">
+    <button class="btn secondary" id="dlBtn">Download data (JSON)</button>
+    <button class="btn ghost" id="printBtn">Print</button>
+    <a class="btn primary" href="#/room">Run another audition</a>
+  </div>`;
+
+  app.querySelector("#dlBtn").onclick = () => {
+    const blob = new Blob([JSON.stringify(r, null, 2)], { type: "application/json" });
+    const a = document.createElement("a");
+    a.href = URL.createObjectURL(blob);
+    a.download = `audition-report-${r.created_at.slice(0, 16).replace(/[-:T]/g, "")}.json`;
+    document.body.append(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(a.href), 1000);
+  };
+  app.querySelector("#printBtn").onclick = () => window.print();
+  if (r.gaze_available) wireTooltip(app.querySelector("#timeline"), r, total);
+}
+
+function integrityText(i) {
+  if (i.type === "paste") return { level: "review", short: `Large paste (${i.chars} characters, ${i.field})`, long: `Large paste at ${stamp(i.t)}: ${i.chars} characters into the ${i.field}.` };
+  if (i.type === "left_page") return { level: "review", short: "Left the page", long: `Left the page at ${stamp(i.t)} for ${secs(i.duration_ms)}.` };
+  if (i.type === "focus_lost") return { level: "info", short: "Window lost focus", long: `Window lost focus at ${stamp(i.t)} for ${secs(i.duration_ms)}.` };
+  return { level: "info", short: i.type, long: `${i.type} at ${stamp(i.t)}` };
+}
+
+function runsOf(r, total) {
+  const { runs } = segment(r.samples || []);
+  if (runs.length) runs[runs.length - 1].end = total;
+  return runs;
+}
+
+function timelineSvg(r, total) {
+  const X = t => (t / total) * 1000;
+  const runs = runsOf(r, total);
+  const segs = runs.map(run => `<rect class="seg" data-label="${run.label}" x="${X(run.start).toFixed(2)}" y="6" width="${Math.max(0.6, X(run.end) - X(run.start)).toFixed(2)}" height="30" fill="${FILL[run.label] || FILL.no_face}"/>`).join("");
+  const marks = (r.integrity || []).map(i => `<rect class="imark" x="${(X(i.t) - 1.5).toFixed(2)}" y="42" width="${Math.max(3, X(i.duration_ms || 0)).toFixed(2)}" height="8" rx="2" fill="#0f1f33"/>`).join("");
+  const ts = r.phases?.technical_start_ms;
+  const phase = ts && ts < total
+    ? `<line x1="${X(ts).toFixed(2)}" x2="${X(ts).toFixed(2)}" y1="0" y2="56" stroke="#0f1f33" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+    : "";
+  const label = ts && ts < total
+    ? `<span class="tl-phase" style="left:${Math.min(85, Math.max(15, (ts / total) * 100)).toFixed(1)}%">Coding task starts</span>`
+    : "";
+  return `${label}<svg viewBox="0 0 1000 56" preserveAspectRatio="none" role="img" aria-label="Gaze timeline over ${stamp(total)} minutes"><rect x="0" y="6" width="1000" height="30" fill="#eef1f5"/>${segs}${marks}${phase}</svg>`;
+}
+
+function wireTooltip(box, r, total) {
+  if (!box) return;
+  const svg = box.querySelector("svg");
+  const tip = document.createElement("div");
+  tip.className = "tl-tip"; tip.hidden = true; box.append(tip);
+  const runs = runsOf(r, total);
+  const show = e => {
+    const rect = svg.getBoundingClientRect();
+    const frac = Math.min(1, Math.max(0, (e.clientX - rect.left) / rect.width));
+    const t = frac * total;
+    const run = runs.find(x => t >= x.start && t <= x.end);
+    if (!run) { tip.hidden = true; return; }
+    const near = (r.integrity || []).find(i => Math.abs(i.t - t) <= total * 0.015);
+    tip.textContent = `${stamp(run.start)}–${stamp(run.end)} · ${LABEL_TEXT[run.label] || run.label} · ${secs(run.end - run.start)}${near ? ` · ${integrityText(near).short}` : ""}`;
+    tip.style.left = `${Math.min(80, Math.max(20, frac * 100))}%`;
+    tip.hidden = false;
+  };
+  svg.addEventListener("pointermove", show);
+  svg.addEventListener("pointerdown", show);
+  svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
