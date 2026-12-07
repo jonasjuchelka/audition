@@ -64,7 +64,7 @@ export function renderSetup(app) {
     box.hidden = false;
     app.querySelector("#sumTitle").textContent = `${c.role} at ${c.company}`;
     app.querySelector("#sumMeta").textContent =
-      `${c.behavioral.length} question${c.behavioral.length === 1 ? "" : "s"} · coding task · ${Math.round((c.behavioralSeconds + c.technicalSeconds) / 60 * 10) / 10} minutes in total`;
+      `${c.behavioral.length} question${c.behavioral.length === 1 ? "" : "s"} · coding task · ${duration(c.behavioralSeconds + c.technicalSeconds)} in total`;
     app.querySelector("#candLink").value = `${location.origin}${location.pathname}${location.search}#/room`;
   };
   app.querySelector("#copyLink").onclick = async () => {
@@ -100,4 +100,9 @@ export function renderSetup(app) {
   });
 
   if (store.hasSavedConfig()) showSummary(cfg);
+}
+
+function duration(sec) {
+  const m = Math.floor(sec / 60), s = sec % 60;
+  return [m && `${m} min`, s && `${s} s`].filter(Boolean).join(" ") || "0 s";
 }
