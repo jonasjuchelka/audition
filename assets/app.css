@@ -247,6 +247,11 @@ pre.codeview { background: #0f1b2b; color: #e2e8f0; border-radius: 10px; padding
   .row2 { grid-template-columns: 1fr; }
   .card { padding: 16px; }
   .rb-timer { font-size: 1.15rem; }
+  .rb-count { display: none; } /* keeps the sticky bar to one row on phones; the chip carries the live state */
+  .roombar { flex-wrap: nowrap; }
+  .rb-phase { min-width: 0; }
+  .roombar .chip { min-width: 0; }
+  .roombar .chip span:last-child { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
   .chip { font-size: .82rem; padding: 4px 10px; }
 }
 @media print {
