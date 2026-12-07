@@ -61,7 +61,7 @@ All tests run on **GitHub Actions** (on every push and every 30 minutes against 
 
 ## Overnight results (7 Dec 2026)
 
-Hourly full runs at 02:00–07:00 on GitHub Actions, plus a run on every push (about 40 pushes). Latest results and screenshots: [`e2e-results` branch](https://github.com/jonasjuchelka/audition/tree/e2e-results).
+Hourly full runs at 02:00–07:00 on GitHub Actions, plus a run on every push. Latest results and screenshots: [`e2e-results` branch](https://github.com/jonasjuchelka/audition/tree/e2e-results).
 
 | Level | 07:00 run |
 |---|---|
