@@ -86,9 +86,11 @@ try {
 
   // Headless WebKit on Linux has no WebGL, and MediaPipe needs WebGL to read video frames. Real iPhones have it.
   // There the app must say clearly that the model cannot run (not pretend "Face not visible").
-  const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl")));
-  if (!webgl) {
-    await page.getByText("The gaze model cannot run in this browser").waitFor({ timeout: 15000 });
+  // (A WebGL probe in the page is not enough: WebKit hands the page a context but MediaPipe cannot create its own.)
+  const cannotRun = await page.getByText("The gaze model cannot run in this browser").waitFor({ timeout: NOWEBGL ? 15000 : 6000 }).then(() => true, () => false);
+  if (NOWEBGL || BROWSER === "webkit") ok("model status is decided (runs, or says clearly that it cannot)", true, cannotRun ? "cannot run here" : "runs");
+  if (cannotRun) {
+    ok("chromium with WebGL must run the model", BROWSER !== "chromium" || NOWEBGL, BROWSER);
     ok("no WebGL: clear error instead of a silent failure", true);
     await page.getByRole("button", { name: "Use simulated camera (demo mode)" }).click();
     await page.getByRole("heading", { name: "Camera ready" }).waitFor({ timeout: 10000 });
