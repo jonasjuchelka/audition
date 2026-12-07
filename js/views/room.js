@@ -380,9 +380,18 @@ export function renderRoom(app) {
   }
 
   /* ---------- live display ---------- */
-  function onFrame({ label, raw, point, f }) {
+  // The chip shows a 5-frame majority (0.5 s), like the recorded data, so it does not flicker at the box edge.
+  const recent = [];
+  function steady(label) {
+    recent.push(label); if (recent.length > 5) recent.shift();
+    const n = {}; let best = label;
+    for (const l of recent) { n[l] = (n[l] || 0) + 1; if (n[l] > (n[best] || 0)) best = l; }
+    return best;
+  }
+  function onFrame({ label: frameLabel, raw, point, f }) {
+    const label = steady(frameLabel);
     if (S.phase === "calibrating") setChip("screen", "Calibrating…");
-    else if (raw === "down" && label === "screen") setChip("screen", "Typing: keyboard glances are fine");
+    else if (raw === "down" && frameLabel === "screen" && label === "screen") setChip("screen", "Typing: keyboard glances are fine");
     else setChip(label, LABEL_TEXT[label]);
     drawMap(point, label);
     const nums = $("#nums");
