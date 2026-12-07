@@ -1,0 +1,29 @@
+name: QR code
+# Makes assets/qr.svg (link to the live site) for the "open on your phone" card. Runs when this file changes.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/qr.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  qr:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v4
+      - run: pip install segno==1.6.1
+      - run: |
+          python3 - <<'PY'
+          import segno
+          qr = segno.make("https://jonasjuchelka.com/audition/#/room", error="m")
+          qr.save("assets/qr.svg", scale=6, border=2, dark="#0f1f33", light="#ffffff", xmldecl=False, svgns=True, title="QR code: jonasjuchelka.com/audition")
+          PY
+          head -c 300 assets/qr.svg
+      - run: |
+          git config user.name "audition-ci"
+          git config user.email "audition-ci@users.noreply.github.com"
+          git add assets/qr.svg
+          git diff --cached --quiet && exit 0
+          git commit -m "QR code for the live site"
+          git pull --rebase -q && git push

@@ -27,6 +27,10 @@ export function renderHome(app) {
         <line x1="120" y1="0" x2="120" y2="26" stroke="#0f1f33" stroke-width="2"/>
       </svg>
       <div class="legend" style="margin-top:8px"><span><i style="background:#10b981"></i>On screen</span><span><i style="background:#f59e0b"></i>Looking away</span><span><i style="background:#94a3b8"></i>Face not visible</span></div>
+      <div class="qr-row">
+        <img src="assets/qr.svg" alt="QR code linking to jonasjuchelka.com/audition" width="96" height="96" onerror="this.parentElement.remove()">
+        <p class="small" style="margin:0"><b style="color:var(--ink)">Try it on your phone.</b><br>Scan to open the candidate room on an iPhone or Android. The gaze check runs in the phone's browser.</p>
+      </div>
     </div>
   </section>
 

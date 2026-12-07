@@ -51,6 +51,9 @@ export function renderSetup(app) {
     row.innerHTML = `<textarea name="q" rows="2" aria-label="Question ${n}">${esc(text)}</textarea><button type="button" class="icon-btn" aria-label="Remove question ${n}">✕</button>`;
     row.querySelector("button").onclick = () => { if (qs.children.length > 1) row.remove(); else flash("Keep at least one question."); };
     qs.append(row);
+    const ta = row.querySelector("textarea");
+    const fit = () => { ta.style.height = "auto"; ta.style.height = `${ta.scrollHeight + 2}px`; };
+    ta.addEventListener("input", fit); requestAnimationFrame(fit);
     return row;
   };
   cfg.behavioral.forEach(q => addRow(q));
