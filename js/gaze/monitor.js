@@ -8,6 +8,7 @@ export class GazeMonitor {
   /** adjust(label, now) may relabel a frame before it is recorded (e.g. keyboard glances while typing). */
   constructor({ engine, video, canvas, fps = 10, onFrame = () => {}, adjust = null }) {
     Object.assign(this, { engine, video, canvas, fps, onFrame, adjust });
+    this.maxFps = fps;
     this.box = DEFAULT_BOX; this.samples = []; this.running = false; this.t0 = null;
     this.collect = null; this.last = { label: "no_face", point: null, f: null };
   }
@@ -37,8 +38,17 @@ export class GazeMonitor {
     const t = performance.now();
     try { lm = this.engine.detect(this.video, now); } catch (error) { if (!this.warned) { console.warn("[gaze] detect failed", error); this.warned = true; } }
     // Slow device (e.g. an older phone on CPU): lower the rate so typing stays smooth. Timestamps keep the maths right.
-    this.cost = this.cost === undefined ? performance.now() - t : 0.9 * this.cost + 0.1 * (performance.now() - t);
-    if (this.cost > 0.6 * (1000 / this.fps) && this.fps > 4) { this.fps = Math.max(4, this.fps - 2); console.info(`[gaze] slow device: ${this.fps} fps`); }
+    // The first frames include one-off warm-up (shader compile), so they are skipped; the rate can also go back up.
+    this.frames = (this.frames || 0) + 1;
+    if (this.frames > 5) {
+      const dt = performance.now() - t;
+      this.cost = this.cost === undefined ? dt : 0.9 * this.cost + 0.1 * dt;
+      if (!this.rateAt || now - this.rateAt > 1000) {
+        const budget = 1000 / this.fps;
+        if (this.cost > 0.6 * budget && this.fps > 4) { this.fps = Math.max(4, this.fps - 2); this.rateAt = now; console.info(`[gaze] slow device: ${this.fps} fps`); }
+        else if (this.cost < 0.25 * budget && this.fps < this.maxFps) { this.fps = Math.min(this.maxFps, this.fps + 2); this.rateAt = now; }
+      }
+    }
     const f = features(lm);
     const point = gazePoint(f);
     const raw = classify(point, this.box);

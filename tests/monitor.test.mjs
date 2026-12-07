@@ -59,6 +59,14 @@ test("a broken engine is not called again and every frame reports the error", ()
 test("slow detection lowers the frame rate, but not below 4 per second", () => {
   const slow = { detect: () => { const end = performance.now() + 120; while (performance.now() < end) { /* busy */ } return null; } };
   const m = new GazeMonitor({ engine: slow, video: null, canvas: null });
-  for (let i = 0; i < 6; i++) m.step(i * 100);
+  for (let i = 0; i < 12; i++) m.step(i * 1100);
   assert.equal(m.fps, 4);
+});
+
+test("a slow first frame (warm-up) does not lower the frame rate", () => {
+  let n = 0;
+  const warm = { detect: () => { if (n++ === 0) { const end = performance.now() + 300; while (performance.now() < end) { /* compile */ } } return null; } };
+  const m = new GazeMonitor({ engine: warm, video: null, canvas: null });
+  for (let i = 0; i < 30; i++) m.step(i * 100);
+  assert.equal(m.fps, 10);
 });
