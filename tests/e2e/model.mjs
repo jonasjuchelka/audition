@@ -6,7 +6,8 @@ import fs from "node:fs";
 import path from "node:path";
 
 const require = createRequire(import.meta.url);
-const { chromium } = require("playwright");
+const pw = require("playwright");
+const BROWSER = process.env.BROWSER === "webkit" ? "webkit" : "chromium";
 
 const BASE = (process.argv[2] || "http://localhost:8000/").replace(/#.*$/, "");
 const VIDEO = process.argv[3] && fs.existsSync(process.argv[3]) ? path.resolve(process.argv[3]) : null;
@@ -15,16 +16,18 @@ fs.mkdirSync(OUT, { recursive: true });
 const checks = [];
 const ok = (name, pass, detail = "") => {
   checks.push({ name, pass: Boolean(pass), detail: String(detail) });
-  console.log(`  ${pass ? "PASS" : "FAIL"} [model${VIDEO ? "+face" : ""}] ${name}${detail ? ` — ${detail}` : ""}`);
+  console.log(`  ${pass ? "PASS" : "FAIL"} [model ${BROWSER}${VIDEO ? "+video" : ""}] ${name}${detail ? ` — ${detail}` : ""}`);
 };
 const u = (q, hash) => { const x = new URL(BASE); for (const [k, v] of Object.entries(q)) x.searchParams.set(k, v); x.hash = hash; return x.toString(); };
-const tag = VIDEO ? "face" : "pattern";
+const tag = `${BROWSER}-${VIDEO ? "video" : "pattern"}`;
 
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"];
 if (VIDEO) args.push(`--use-file-for-fake-video-capture=${VIDEO}`);
-const browser = await chromium.launch({ args });
+const browser = BROWSER === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ args });
 try {
-  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["camera"] });
+  let context;
+  try { context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["camera"] }); }
+  catch { context = await browser.newContext({ viewport: { width: 1280, height: 800 } }); }
   const page = await context.newPage();
   const logs = [];
   page.on("console", m => logs.push(`${m.type()}: ${m.text()}`));
@@ -92,7 +95,7 @@ try {
 } finally {
   await browser.close();
 }
-fs.writeFileSync(path.join(OUT, `model-${tag}-results.json`), JSON.stringify({ base: BASE, video: Boolean(VIDEO), checks }, null, 2));
+fs.writeFileSync(path.join(OUT, `model-${tag}-results.json`), JSON.stringify({ base: BASE, browser: BROWSER, video: Boolean(VIDEO), checks }, null, 2));
 const failed = checks.filter(c => !c.pass);
 console.log(`\nmodel (${tag}): ${checks.length - failed.length} passed, ${failed.length} failed`);
 process.exit(failed.length ? 1 : 0);

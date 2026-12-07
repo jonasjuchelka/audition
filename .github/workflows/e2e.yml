@@ -52,18 +52,22 @@ jobs:
         with:
           node-version: 22
       - run: npm i --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
-      - run: npx playwright install --with-deps chromium
+      - run: npx playwright install --with-deps chromium webkit
       - name: Serve the site
         run: python3 -m http.server 8000 >/dev/null 2>&1 &
       - name: Real model with the camera test pattern
         run: OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/
+      - name: Real model in WebKit (Safari engine), mock camera
+        if: always()
+        continue-on-error: true
+        run: BROWSER=webkit OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/
       - name: Summary
         if: always()
         run: |
           for f in e2e-out/model-*-results.json; do
             node -e '
               const r = require(process.argv[1]);
-              let md = `## Real model (${r.video ? "face video" : "test pattern"})\n\n`;
+              let md = `## Real model, ${r.browser || "chromium"} (${r.video ? "video" : "camera test pattern"})\n\n`;
               for (const c of r.checks) md += `- ${c.pass ? "✅" : "❌"} ${c.name}${c.detail ? ` — ${c.detail}` : ""}\n`;
               require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
             ' "$PWD/$f" || true
