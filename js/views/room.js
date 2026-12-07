@@ -180,7 +180,9 @@ export function renderRoom(app) {
         $("#camOff").classList.add("sim");
       } else {
         if (!window.isSecureContext || !navigator.mediaDevices?.getUserMedia) {
-          throw new Error("The camera needs a secure (https) page and a browser that allows camera access.");
+          throw new Error(window.isSecureContext
+            ? "This browser does not allow camera access (common in in-app browsers, e.g. inside Gmail or Instagram). Open the link in Safari or Chrome."
+            : "The camera needs a secure (https) page. Open https://jonasjuchelka.com/audition/ instead.");
         }
         stageBusy("Asking for the camera…");
         const modelP = createMediaPipeEngine({ onStatus: t => { const b = $("#busyText"); if (b && S.stream) b.textContent = t; } });
