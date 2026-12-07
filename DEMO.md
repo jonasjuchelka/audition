@@ -5,7 +5,8 @@ Live site: **https://jonasjuchelka.com/audition/**
 ## Before you go on stage (5 minutes)
 
 1. Open the site on the laptop **and** the iPhone and start the camera once on each, so the app and the model files are stored for offline use.
-2. **Company** tab: set *Time for questions* to **45** and *Time for the coding task* to **60** seconds, then *Save audition*. Short timers keep the demo tight.
+2. **Company** tab: click **Demo timings (45 s + 60 s)**, then *Save audition*. Short timers keep the demo tight.
+   Copy a long line of code (80+ characters) to the clipboard, for the paste moment.
 3. Open the **Candidate room**, tick consent, *Start*, allow the camera, run the calibration once. Check that the chip says *Looking at the screen*. Then reload the page so the demo starts clean.
 4. Keep a second tab with the backup: `https://jonasjuchelka.com/audition/?engine=stub#/room` (simulated camera, no camera needed).
 5. Light from the front, laptop camera at eye level, close Zoom/FaceTime (they block the camera).

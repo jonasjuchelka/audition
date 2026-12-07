@@ -87,6 +87,8 @@ async function happyPath(profile) {
     await page.fill("input[name=role]", "Backend Engineer");
     await page.getByRole("button", { name: "+ Add question" }).click();
     await page.locator("textarea[name=q]").last().fill("What are you most proud of?");
+    await page.getByRole("button", { name: "Demo timings (45 s + 60 s)" }).click();
+    run.ok("2 demo timings fill 45 s and 60 s", (await page.inputValue("input[name=behavioralSeconds]")) === "45" && (await page.inputValue("input[name=technicalSeconds]")) === "60");
     await page.getByRole("button", { name: "Save audition" }).click();
     await page.locator("#summary").waitFor({ state: "visible" });
     run.ok("2 summary shows candidate link", (await page.inputValue("#candLink")).includes("#/room"));

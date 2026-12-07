@@ -25,6 +25,7 @@ export function renderSetup(app) {
     <p class="notice err" id="formErr" hidden></p>
     <div class="actions">
       <button class="btn primary" type="submit" id="saveBtn">Save audition</button>
+      <button class="btn ghost" type="button" id="demoBtn">Demo timings (45 s + 60 s)</button>
       <button class="btn ghost" type="button" id="resetBtn">Reset to example</button>
     </div>
   </form>
@@ -66,6 +67,10 @@ export function renderSetup(app) {
   app.querySelector("#copyLink").onclick = async () => {
     const ok = await copyText(app.querySelector("#candLink").value, app.querySelector("#candLink"));
     flash(ok ? "Link copied." : "Select the link and copy it.");
+  };
+  app.querySelector("#demoBtn").onclick = () => {
+    form.behavioralSeconds.value = 45; form.technicalSeconds.value = 60;
+    flash("Demo timings set. Save to keep them.");
   };
   app.querySelector("#resetBtn").onclick = () => { store.resetConfig(); renderSetup(app); flash("Example restored."); };
 

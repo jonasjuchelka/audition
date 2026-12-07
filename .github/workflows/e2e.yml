@@ -60,9 +60,8 @@ jobs:
       - name: Offline after one visit (service worker), server shut down
         if: always()
         run: OUT=e2e-out node tests/e2e/offline.mjs
-      - name: Real model in WebKit (Safari engine), mock camera
+      - name: Real model in WebKit (Safari engine), canvas stream as camera
         if: always()
-        continue-on-error: true
         run: BROWSER=webkit OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/
       - name: Summary
         if: always()
