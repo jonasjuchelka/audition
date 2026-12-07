@@ -369,7 +369,7 @@ export function renderRoom(app) {
   }
 
   function transcriptBox() {
-    return `<div class="transcript" id="transcript" aria-live="polite" aria-label="Live transcript"><p class="small" style="margin:0">Live transcript</p><div id="tlines"></div></div>`;
+    return `<div class="transcript" id="transcript" tabindex="0" aria-live="polite" aria-label="Live transcript"><p class="small" style="margin:0">Live transcript</p><div id="tlines"></div></div>`;
   }
   function renderTranscript() {
     const box = $("#tlines"); if (!box) return;
@@ -383,8 +383,9 @@ export function renderRoom(app) {
     S.monitor?.record(S.t0);
     if (S.capture) {
       try { S.recorder = startRecording(S.capture); $("#rchip").hidden = false; }
-      catch (error) { flash(error.message); S.screenState = "failed"; }
+      catch (error) { flash(`Screen recording could not start: ${error.message}`); S.screenState = "failed"; }
     }
+    app.dataset.recording = S.recorder ? "on" : S.capture ? "failed" : "none";
     S.phase = "behavioral"; S.phaseStart = S.t0;
     startVoiceInterview();
     $("#rbPhase").textContent = "Questions";
@@ -518,7 +519,7 @@ export function renderRoom(app) {
       gaze_error: S.gazeError || null,
       voice: { used: S.voiceWanted && !S.voiceError && S.transcript.length > 0, simulated: params.voice === "stub", conversation_id: S.conversationId || null, error: S.voiceError },
       transcript: S.transcript,
-      recording: recording || { none: true, reason: S.screenState === "off" ? "off" : S.screenState === "skipped" ? "skipped by the candidate" : canShare() ? "not available" : "needs a computer" },
+      recording: recording || { none: true, reason: S.screenState === "off" ? "off" : S.screenState === "skipped" ? "skipped by the candidate" : S.screenState === "failed" ? "this browser could not record" : canShare() ? "not available" : "needs a computer" },
     };
     if (S.gazeError) result.gaze_flags = [{ level: "info", text: `Gaze check stopped${S.gazeError.t != null ? ` at ${Math.floor(S.gazeError.t / 60000)}:${String(Math.floor(S.gazeError.t / 1000) % 60).padStart(2, "0")}` : ""}: the browser could not run the face model.` }, ...result.gaze_flags];
     store.saveResult(result);
@@ -615,6 +616,7 @@ export function renderRoom(app) {
     S.recorder?.stop();
     stopStreams(S.capture?.screen, S.capture?.mic);
     delete app.dataset.phase;
+    delete app.dataset.recording;
     app.classList.remove("bigcam");
     detachAudition();
     stopGaze();

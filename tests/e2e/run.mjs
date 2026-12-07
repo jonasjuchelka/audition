@@ -150,8 +150,10 @@ async function happyPath(profile) {
     run.ok("6 begin button shares the screen", (await page.locator("#goBtn").innerText()) === "Share screen and begin");
     await page.locator("#goBtn").click();
     await page.locator("#ans-0").waitFor();
-    await page.locator("#rchip").waitFor({ state: "visible", timeout: 5000 });
-    run.ok("6 recording indicator shown", true);
+    const recState = await page.waitForFunction(() => document.querySelector("#app").dataset.recording, null, { timeout: 5000 }).then(h => h.jsonValue());
+    // Headless WebKit on Linux has no video recorder (real Safari on a Mac does; iPhones cannot share the screen anyway).
+    const recording = recState === "on";
+    run.ok("6 screen recording runs (REC shown)", recording ? await page.locator("#rchip").isVisible() : profile === "iphone", recState);
     await page.waitForFunction(() => document.querySelectorAll("#tlines .tl").length >= 2, null, { timeout: 8000 });
     run.ok("6 live transcript shows Sam and the candidate", (await page.locator("#tlines").innerText()).includes("Sam") && (await page.locator("#tlines").innerText()).includes("You"));
     run.ok("6 voice chip shows Sam", await page.locator("#vchip").isVisible() || profile !== "desktop");
@@ -239,11 +241,15 @@ async function happyPath(profile) {
     run.ok("11 note: signals for a human reviewer, not a decision", R.text.includes("signals for a human reviewer, not a decision"));
     run.ok("11 simulated data is labelled", R.text.includes("Simulated camera: scripted gaze data"));
     run.ok("11 interview transcript with Sam and the candidate", /Interview transcript/i.test(R.text) && /Sam/.test(R.text) && /Candidate/.test(R.text) && R.text.includes("Goodbye"));
-    await page.waitForFunction(() => Number(document.querySelector("#recVideo")?.dataset.bytes || 0) > 1000, null, { timeout: 8000 });
-    run.ok("11 screen recording playable in the report", Number(await page.locator("#recVideo").getAttribute("data-bytes")) > 1000, `${await page.locator("#recVideo").getAttribute("data-bytes")} bytes`);
-    await page.locator("#transcriptSection .seek").nth(2).click();
-    await page.waitForTimeout(400);
-    run.ok("11 clicking a transcript time jumps in the recording", (await page.evaluate(() => document.querySelector("#recVideo").currentTime)) > 0.5);
+    if (recording) {
+      await page.waitForFunction(() => Number(document.querySelector("#recVideo")?.dataset.bytes || 0) > 1000, null, { timeout: 8000 });
+      run.ok("11 screen recording playable in the report", Number(await page.locator("#recVideo").getAttribute("data-bytes")) > 1000, `${await page.locator("#recVideo").getAttribute("data-bytes")} bytes`);
+      await page.locator("#transcriptSection .seek").nth(2).click();
+      await page.waitForTimeout(400);
+      run.ok("11 clicking a transcript time jumps in the recording", (await page.evaluate(() => document.querySelector("#recVideo").currentTime)) > 0.5);
+    } else {
+      run.ok("11 report says there is no screen recording", /No screen recording/.test(R.text));
+    }
     await uiRules(run, page, "report");
     // Hover tooltip on the timeline (desktop only)
     if (profile === "desktop") {
