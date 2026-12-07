@@ -82,7 +82,7 @@ jobs:
 
   publish:
     needs: [clickthrough, model]
-    if: always()
+    if: always() && needs.clickthrough.result != 'cancelled' && needs.model.result != 'cancelled'
     runs-on: ubuntu-24.04
     permissions:
       contents: write
