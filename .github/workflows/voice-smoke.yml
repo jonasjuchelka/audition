@@ -1,0 +1,29 @@
+name: Voice smoke test
+# Starts ONE short real conversation with the ElevenLabs agent on the live site (uses credits). Run by hand only.
+on:
+  workflow_dispatch:
+jobs:
+  voice:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@1.52.0
+      - run: npx playwright install --with-deps chromium
+      - run: OUT=voice-out node tests/e2e/voice-smoke.mjs https://jonasjuchelka.com/audition/
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: voice-smoke
+          path: voice-out
+          retention-days: 5
+      - name: Push results to the e2e-results branch (voice files only)
+        if: always()
+        run: |
+          git fetch -q origin e2e-results && git worktree add -q /tmp/res origin/e2e-results
+          cp voice-out/* /tmp/res/ && cd /tmp/res
+          git config user.name "audition-ci" && git config user.email "audition-ci@users.noreply.github.com"
+          git add -A && git commit -qm "Voice smoke results" && git push -q origin HEAD:e2e-results || true
