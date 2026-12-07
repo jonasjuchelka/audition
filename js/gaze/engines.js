@@ -31,7 +31,7 @@ export async function createMediaPipeEngine({ onStatus = () => {}, sources = MED
       onStatus(`Gaze model ready (${src.label}).`);
       let lastTs = 0, errors = 0, switching = false;
       const engine = {
-        name: "mediapipe", source: src.label, delegate,
+        name: "mediapipe", source: src.label, delegate, broken: false, lastError: null,
         detect(video, now) {
           if (!video || video.readyState < 2 || switching) return null;
           const ts = Math.max(now, lastTs + 1); lastTs = ts;
@@ -40,6 +40,9 @@ export async function createMediaPipeEngine({ onStatus = () => {}, sources = MED
             errors = 0;
             return result?.faceLandmarks?.[0] ?? null;
           } catch (error) {
+            engine.lastError = error;
+            // After ~3 s of nothing but errors (and no GPU-to-CPU switch left to try) the model is broken here.
+            if (errors >= 30 && !switching && delegate === "CPU") engine.broken = true;
             // Some phones create the GPU delegate but fail while running it: switch to CPU once.
             if (++errors >= 3 && delegate === "GPU" && !switching) {
               switching = true;

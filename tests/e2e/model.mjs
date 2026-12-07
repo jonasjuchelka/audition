@@ -19,10 +19,12 @@ const ok = (name, pass, detail = "") => {
   console.log(`  ${pass ? "PASS" : "FAIL"} [model ${BROWSER}${VIDEO ? "+video" : ""}] ${name}${detail ? ` — ${detail}` : ""}`);
 };
 const u = (q, hash) => { const x = new URL(BASE); for (const [k, v] of Object.entries(q)) x.searchParams.set(k, v); x.hash = hash; return x.toString(); };
-const tag = `${BROWSER}-${VIDEO ? "video" : "pattern"}`;
+const tag = `${BROWSER}-${VIDEO ? "video" : "pattern"}${process.env.NOWEBGL === "1" ? "-nowebgl" : ""}`;
 
 const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"];
 if (VIDEO) args.push(`--use-file-for-fake-video-capture=${VIDEO}`);
+const NOWEBGL = process.env.NOWEBGL === "1"; // simulate a browser without WebGL (failure path)
+
 const logs = [];
 const browser = BROWSER === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ args });
 try {
@@ -43,6 +45,15 @@ try {
       if (window.MediaDevices) MediaDevices.prototype.getUserMedia = fake;
       if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = fake;
       else Object.defineProperty(navigator, "mediaDevices", { value: { getUserMedia: fake }, configurable: true });
+    });
+  }
+  if (NOWEBGL) {
+    // Simulate a browser without WebGL: every canvas refuses WebGL contexts.
+    await page.addInitScript(() => {
+      for (const C of [window.HTMLCanvasElement, window.OffscreenCanvas].filter(Boolean)) {
+        const orig = C.prototype.getContext;
+        C.prototype.getContext = function (type, ...rest) { return /webgl/i.test(type) ? null : orig.call(this, type, ...rest); };
+      }
     });
   }
   page.on("console", m => logs.push(`${m.type()}: ${m.text()}`));
@@ -72,6 +83,20 @@ try {
   await page.getByRole("heading", { name: "Camera ready" }).waitFor({ timeout: 60000 });
   ok("camera and model ready in under 30 s", Date.now() - t0 < 30000, `${Date.now() - t0} ms`);
   ok("model source shown", (await page.locator("#srcText").innerText()).startsWith("Face Landmarker"), await page.locator("#srcText").innerText());
+
+  // Headless WebKit on Linux has no WebGL, and MediaPipe needs WebGL to read video frames. Real iPhones have it.
+  // There the app must say clearly that the model cannot run (not pretend "Face not visible").
+  const webgl = await page.evaluate(() => Boolean(document.createElement("canvas").getContext("webgl2") || document.createElement("canvas").getContext("webgl")));
+  if (!webgl) {
+    await page.getByText("The gaze model cannot run in this browser").waitFor({ timeout: 15000 });
+    ok("no WebGL: clear error instead of a silent failure", true);
+    await page.getByRole("button", { name: "Use simulated camera (demo mode)" }).click();
+    await page.getByRole("heading", { name: "Camera ready" }).waitFor({ timeout: 10000 });
+    ok("no WebGL: simulated camera still works", (await page.locator("#srcText").innerText()) === "Simulated camera");
+    await page.screenshot({ path: path.join(OUT, `model-${tag}-nowebgl.png`) });
+    throw Object.assign(new Error("done"), { done: true });
+  }
+  const detectErrors = () => logs.filter(l => l.includes("[gaze] detect failed")).length;
 
   // Watch the chip for 4 seconds.
   const seen = new Set();
@@ -103,9 +128,11 @@ try {
   ok("report renders with the real model", /audition report/i.test(text) && text.includes("Face Landmarker"));
   if (VIDEO) ok("report shows the face as visible", !text.includes("Gaze check unavailable"));
   await page.screenshot({ path: path.join(OUT, `model-${tag}-03-report.png`), fullPage: true });
+  ok("the model runs without detect errors", detectErrors() === 0, `${detectErrors()} errors`);
   const errs = logs.filter(l => l.startsWith("pageerror"));
   ok("no page errors", errs.length === 0, errs.join(" | "));
 } catch (error) {
+  if (error.done) { /* finished early on purpose (no WebGL) */ } else {
   ok("run completed without exceptions", false, error.message.split("\n")[0]);
   try {
     const page = browser.contexts()[0]?.pages()[0];
@@ -114,6 +141,7 @@ try {
       await page.screenshot({ path: path.join(OUT, `model-${tag}-error.png`) });
     }
   } catch { /* ignore */ }
+  }
 } finally {
   fs.writeFileSync(path.join(OUT, `model-${tag}-console.txt`), logs.join("\n"));
   await browser.close();

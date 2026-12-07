@@ -26,7 +26,15 @@ export class GazeMonitor {
 
   step(now) {
     let lm = null;
-    try { lm = this.engine.detect(this.video, now); } catch (error) { console.warn("[gaze] detect failed", error); }
+    if (this.engine.broken) {
+      // The model cannot run in this browser: stop calling it and report the error once per frame.
+      this.last = { label: "no_face", raw: "no_face", point: null, f: null, lm: null, error: this.engine.lastError };
+      if (this.t0 !== null) this.samples.push({ t: Math.round(now - this.t0), label: "no_face", x: null, y: null });
+      this.draw(null, "no_face");
+      this.onFrame(this.last);
+      return;
+    }
+    try { lm = this.engine.detect(this.video, now); } catch (error) { if (!this.warned) { console.warn("[gaze] detect failed", error); this.warned = true; } }
     const f = features(lm);
     const point = gazePoint(f);
     const raw = classify(point, this.box);

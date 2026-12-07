@@ -171,6 +171,7 @@ export function renderRoom(app) {
   /* ---------- camera, model, monitor ---------- */
   async function startCamera() {
     stopGaze();
+    S.gazeError = null;
     S.phase = "starting";
     try {
       if (S.useStub) {
@@ -246,7 +247,7 @@ export function renderRoom(app) {
       const [fx, fy] = targets[i];
       dot.style.left = `${fx * 100}%`; dot.style.top = `${fy * 100}%`;
       layer.querySelector("#calStep").textContent = `${i + 1} of ${targets.length}`;
-      S.engine.setTarget?.({ x: (0.5 - fx) * 2, y: (fy - 0.5) * 2 });
+      S.engine?.setTarget?.({ x: (0.5 - fx) * 2, y: (fy - 0.5) * 2 });
       dot.classList.remove("collect");
       await sleep(CAL.settle);
       dot.classList.add("collect");
@@ -259,7 +260,7 @@ export function renderRoom(app) {
     }
     S.engine?.setTarget?.(null);
     layer.remove();
-    if (S.dead) return;
+    if (S.dead || S.gazeError) return;
     if (skipped) setCalibration(null, "Skipped (default box)");
     else {
       const box = calibrate(points);
@@ -390,7 +391,9 @@ export function renderRoom(app) {
       samples, summary,
       gaze_flags: S.gaze && samples.length ? reviewFlags(summary) : [{ level: "info", text: "Gaze check unavailable: the camera was not used." }],
       integrity: S.integrity,
+      gaze_error: S.gazeError || null,
     };
+    if (S.gazeError) result.gaze_flags = [{ level: "info", text: `Gaze check stopped${S.gazeError.t != null ? ` at ${Math.floor(S.gazeError.t / 60000)}:${String(Math.floor(S.gazeError.t / 1000) % 60).padStart(2, "0")}` : ""}: the browser could not run the face model.` }, ...result.gaze_flags];
     store.saveResult(result);
     stopGaze();
     location.hash = "#/report";
@@ -405,9 +408,11 @@ export function renderRoom(app) {
     for (const l of recent) { n[l] = (n[l] || 0) + 1; if (n[l] > (n[best] || 0)) best = l; }
     return best;
   }
-  function onFrame({ label: frameLabel, raw, point, f }) {
+  function onFrame({ label: frameLabel, raw, point, f, error }) {
+    if (error && !S.gazeError) onGazeError(error);
     const label = steady(frameLabel);
-    if (S.phase === "calibrating") setChip("screen", "Calibrating…");
+    if (S.gazeError) setChip(null, "Gaze check stopped (browser error)");
+    else if (S.phase === "calibrating") setChip("screen", "Calibrating…");
     else if (raw === "down" && frameLabel === "screen" && label === "screen") setChip("screen", "Typing: keyboard glances are fine");
     else setChip(label, LABEL_TEXT[label]);
     drawMap(point, label);
@@ -417,6 +422,14 @@ export function renderRoom(app) {
         ? `head yaw ${f.yaw.toFixed(2)} · pitch ${f.pitch.toFixed(2)} · iris x ${f.irisX.toFixed(2)} · y ${f.irisY.toFixed(2)}`
         : "no face";
     }
+  }
+
+  // The model loaded but cannot run in this browser (e.g. no WebGL): say so instead of "Face not visible".
+  function onGazeError(error) {
+    S.gazeError = { t: S.t0 === null ? null : Math.round(rel()), message: String(error?.message || error).slice(0, 160) };
+    const text = "The gaze model cannot run in this browser (graphics error). Try Safari or Chrome, or use the simulated camera.";
+    if (["ready", "calibrated", "calibrating"].includes(S.phase)) { document.querySelector(".calib")?.remove(); stopGaze(); stageError(text); }
+    else flash(text);
   }
 
   let lastChip = "";

@@ -44,3 +44,14 @@ test("simulated camera script: left at 12-15 s, down at 27-29.5 s", () => {
   const labels = new Set(m.samples.map(s => s.label));
   assert.ok(labels.has("left") && labels.has("down") && labels.has("screen"));
 });
+
+test("a broken engine is not called again and every frame reports the error", () => {
+  let calls = 0;
+  const engine = { broken: true, lastError: new Error("no WebGL"), detect: () => { calls++; return null; } };
+  const frames = [];
+  const m = new GazeMonitor({ engine, video: null, canvas: null, onFrame: f => frames.push(f) });
+  m.record(0); m.step(100); m.step(200);
+  assert.equal(calls, 0);
+  assert.equal(frames[0].error.message, "no WebGL");
+  assert.deepEqual(m.samples.map(s => s.label), ["no_face", "no_face"]);
+});

@@ -47,6 +47,7 @@ All tests run on **GitHub Actions** (on every push and every 30 minutes against 
 | Camera permission denied | Message plus "Use simulated camera (demo mode)"; the audition still runs; report says "gaze check unavailable" |
 | Model fails to load from the first source | Next source is tried (self-hosted, then two pinned CDN versions); if all fail, same as above |
 | Face not visible | Counted as "face not visible", never as a look-away |
+| Model loads but cannot run (no WebGL, graphics error) | Clear message within ~3 s instead of a silent "Face not visible"; simulated camera offered; the report notes when the gaze check stopped |
 | Phone in portrait | Layout stacks vertically; preview shrinks; everything stays usable |
 | Browser storage blocked | Demo still works for the current tab |
 | Wi-Fi drops during a demo | After one visit with the camera started, page and model load from the service-worker cache |
