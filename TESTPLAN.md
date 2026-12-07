@@ -58,3 +58,18 @@ All tests run on **GitHub Actions** (on every push and every 30 minutes against 
 - **02:30–04:00** L2/L3/L4 on Actions; fix until green.
 - **04:00–05:00** self-host model files, README with real screenshots, L5 monitor live.
 - **05:00–08:00** full matrix every hour, read all screenshots, fix anything that looks wrong; hourly email; 08:00 summary with a demo script.
+
+## Overnight results (7 Dec 2026)
+
+Hourly full runs at 02:00–07:00 on GitHub Actions, plus a run on every push (about 40 pushes). Latest results and screenshots: [`e2e-results` branch](https://github.com/jonasjuchelka/audition/tree/e2e-results).
+
+| Level | 07:00 run |
+|---|---|
+| L1 unit + geometry | 22/22 |
+| L2 desktop click-through (incl. axe WCAG AA, reviewer file round-trip) | 65/65 |
+| L3 iPhone 14 (WebKit) / Pixel 7 | 62/62 · 62/62 |
+| Failure paths (camera denied, storage blocked) | 7/7 |
+| L4 real model: Chromium · WebKit · no WebGL · offline | 11/11 · 10/10 · 10/10 · 6/6 |
+| L5 live site (HTTP, click-through, real model) | passed every hour |
+
+Bugs found and fixed overnight: a model that loads but cannot run (no WebGL) looked like "Face not visible" forever (now a clear message within ~3 s); a race in the tests between hash change and report rendering; results of cancelled runs overwrote the results branch; a slow first frame could have lowered the frame rate on fast devices. Not covered by automation: a real human face (the camera tests use test patterns, the geometry test uses MediaPipe's 3-D face model).
