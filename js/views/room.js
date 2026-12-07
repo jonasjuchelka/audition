@@ -104,6 +104,12 @@ export function renderRoom(app) {
     stage.innerHTML = `
       <h2>Camera ready</h2>
       <p>Sit as you normally would and check that the chip above says <b>Looking at the screen</b>.</p>
+      <p class="small" style="margin-bottom:6px">Quick check (optional): turn your head to each side and back.</p>
+      <ul class="selfcheck" id="selfcheck">
+        <li data-k="face"><span class="tick" aria-hidden="true"></span>Face found</li>
+        <li data-k="left"><span class="tick" aria-hidden="true"></span>Turn to your left</li>
+        <li data-k="right"><span class="tick" aria-hidden="true"></span>Turn to your right</li>
+      </ul>
       <p>Next, a quick calibration: look at 5 dots, one after another (about ${Math.round((CAL.settle + CAL.collect) * 5 / 1000)} seconds). Keep your head natural.</p>
       <div class="actions">
         <button class="btn primary" id="calBtn">Start calibration</button>
@@ -400,6 +406,13 @@ export function renderRoom(app) {
   }
 
   /* ---------- live display ---------- */
+  // Self-check on the "Camera ready" screen: ticks once the steady label has been seen.
+  function tickSelfCheck(label) {
+    const key = label === "screen" ? "face" : label;
+    const li = stage.querySelector(`#selfcheck li[data-k="${key}"]`);
+    if (li && !li.classList.contains("done")) { li.classList.add("done"); li.setAttribute("aria-label", `${li.textContent}: done`); }
+  }
+
   // The chip shows a 5-frame majority (0.5 s), like the recorded data, so it does not flicker at the box edge.
   const recent = [];
   function steady(label) {
@@ -411,6 +424,7 @@ export function renderRoom(app) {
   function onFrame({ label: frameLabel, raw, point, f, error }) {
     if (error && !S.gazeError) onGazeError(error);
     const label = steady(frameLabel);
+    if (S.phase === "ready") tickSelfCheck(label);
     if (S.gazeError) setChip(null, "Gaze check stopped (browser error)");
     else if (S.phase === "calibrating") setChip("screen", "Calibrating…");
     else if (raw === "down" && frameLabel === "screen" && label === "screen") setChip("screen", "Typing: keyboard glances are fine");

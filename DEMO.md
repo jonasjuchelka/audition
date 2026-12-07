@@ -18,7 +18,7 @@ Live site: **https://jonasjuchelka.com/audition/**
 | 0:00 | "Pre-interviews are either unstructured or easy to game. Audition gives every candidate the same short audition and gives the reviewer evidence, not a verdict." | Home page |
 | 0:20 | "The company sets the role, questions and a small coding task once." | **Company** tab, scroll, *Save audition*, point at the candidate link |
 | 0:40 | "The candidate opens the link. Consent first: the camera is processed on this device and nothing is uploaded." | **Candidate room**, tick consent, *Start* |
-| 1:00 | "This is Google's MediaPipe Face Landmarker running in the browser: 478 points on my face, including the irises, ten times a second." | Click **Larger camera view** (for the projector). Point at the overlay and the gaze map. **Turn your head to the side** → chip turns amber *Looking away*. Look back → green |
+| 1:00 | "This is Google's MediaPipe Face Landmarker running in the browser: 478 points on my face, including the irises, ten times a second." | Click **Larger camera view** (for the projector). Point at the overlay and the gaze map. **Turn your head left, then right** → chip turns amber and the *Quick check* ticks ✓ Face found, ✓ left, ✓ right. Look back → green |
 | 1:20 | "A five-dot calibration tells the app where my screen is." | *Start calibration*, follow the dots, *Begin audition* |
 | 1:40 | "Now the audition runs: timer, questions…" | Type a short answer. **Look away for 3 seconds** (e.g. at your notes) → look-away counter goes to 1. Glance at the keyboard while typing → chip says *Typing: keyboard glances are fine* |
 | 2:20 | "…and a small coding task." | *Continue to coding task*. Paste a long snippet (≥ 80 characters) → *Large paste noted*. *Submit audition* |

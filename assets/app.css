@@ -166,6 +166,11 @@ ul.clean li { margin-bottom: 6px; }
 .qblock { margin: 16px 0; }
 .qblock p { font-weight: 600; }
 .task { background: #f8fafc; border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; }
+.selfcheck { list-style: none; padding: 0; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 8px; }
+.selfcheck li { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border: 1px solid var(--line); border-radius: 999px; font-size: .9rem; color: var(--muted); background: #fafbfc; }
+.selfcheck .tick { width: 16px; height: 16px; border-radius: 50%; border: 2px solid #c9d3de; flex: none; }
+.selfcheck li.done { color: #065f46; background: var(--green-soft); border-color: #b7e4cf; }
+.selfcheck li.done .tick { border-color: var(--on-screen); background: var(--on-screen) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m4 8.5 2.5 2.5L12 5.5' stroke='white' stroke-width='2' fill='none' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/100% no-repeat; }
 .status-line { display: flex; align-items: center; gap: 10px; color: #334155; }
 .spinner { width: 18px; height: 18px; border-radius: 50%; border: 3px solid #cbd5e1; border-top-color: var(--green); animation: spin .8s linear infinite; flex: none; }
 @keyframes spin { to { transform: rotate(360deg); } }

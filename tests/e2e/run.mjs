@@ -131,6 +131,7 @@ async function happyPath(profile) {
     await page.waitForFunction(() => document.querySelector("#chipText").textContent === "Looking at the screen", null, { timeout: 5000 });
     run.ok("4 chip says Looking at the screen", true);
     run.ok("4 model source shown", (await page.locator("#srcText").innerText()) === "Simulated camera");
+    run.ok("4 self-check: face found ticks", await page.locator('#selfcheck li[data-k="face"].done').count() === 1);
     await run.snap(page, "ready");
 
     // 5 Calibration
