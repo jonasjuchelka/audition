@@ -1,0 +1,117 @@
+name: E2E
+# L2/L3: click-through on desktop Chromium, iPhone 14 (WebKit) and Pixel 7 with the simulated camera.
+# L4: the real MediaPipe model in Chromium with a fake camera (test pattern and a public-domain face photo).
+# Screenshots and results are uploaded as artifacts and also pushed to the e2e-results branch.
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+concurrency:
+  group: e2e-${{ github.ref }}
+  cancel-in-progress: true
+env:
+  PLAYWRIGHT_VERSION: 1.52.0
+jobs:
+  clickthrough:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+      - run: npx playwright install --with-deps chromium webkit
+      - name: Serve the site
+        run: python3 -m http.server 8000 >/dev/null 2>&1 &
+      - name: Click-through (desktop, iPhone, Pixel, no camera)
+        run: REQUIRE_ALL=1 OUT=e2e-out node tests/e2e/run.mjs http://localhost:8000/ desktop iphone pixel nocamera
+      - name: Summary
+        if: always()
+        run: |
+          node -e '
+            const r = require("./e2e-out/results.json");
+            let md = "## Click-through\n\n| Profile | Passed | Failed |\n|---|---|---|\n";
+            for (const s of r.summary) md += `| ${s.profile} | ${s.passed} | ${s.failed} |\n`;
+            const bad = r.summary.flatMap(s => s.checks.filter(c => !c.pass).map(c => `- **${s.profile}**: ${c.name} — ${c.detail}`));
+            if (bad.length) md += "\n### Failures\n" + bad.join("\n") + "\n";
+            require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, md);
+          ' || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-clickthrough
+          path: e2e-out
+
+  model:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+      - run: npx playwright install --with-deps chromium
+      - name: Fake camera video with a face
+        run: |
+          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
+          mkdir -p /tmp/face
+          for u in \
+            https://raw.githubusercontent.com/scikit-image/scikit-image/main/skimage/data/astronaut.png \
+            https://storage.googleapis.com/mediapipe-assets/portrait.jpg; do
+            if curl -fsSL "$u" -o /tmp/face/face.img; then echo "face image: $u"; break; fi
+          done
+          if [ -s /tmp/face/face.img ]; then
+            ffmpeg -loglevel error -loop 1 -i /tmp/face/face.img -t 2 -r 10 \
+              -vf "scale=640:480:force_original_aspect_ratio=decrease,pad=640:480:(ow-iw)/2:(oh-ih)/2,format=yuv420p" \
+              -f yuv4mpegpipe /tmp/face/face.y4m
+            ls -la /tmp/face
+          fi
+      - name: Serve the site
+        run: python3 -m http.server 8000 >/dev/null 2>&1 &
+      - name: Real model, test pattern (no face)
+        run: OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/
+      - name: Real model, face video
+        if: always()
+        run: |
+          if [ -s /tmp/face/face.y4m ]; then OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/ /tmp/face/face.y4m
+          else echo "No face image could be downloaded; skipped."; fi
+      - name: Summary
+        if: always()
+        run: |
+          for f in e2e-out/model-*-results.json; do
+            node -e '
+              const r = require(process.argv[1]);
+              let md = `## Real model (${r.video ? "face video" : "test pattern"})\n\n`;
+              for (const c of r.checks) md += `- ${c.pass ? "✅" : "❌"} ${c.name}${c.detail ? ` — ${c.detail}` : ""}\n`;
+              require("fs").appendFileSync(process.env.GITHUB_STEP_SUMMARY, md + "\n");
+            ' "$PWD/$f" || true
+          done
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: e2e-model
+          path: e2e-out
+
+  publish:
+    needs: [clickthrough, model]
+    if: always()
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: out
+          merge-multiple: true
+      - name: Push results to the e2e-results branch
+        run: |
+          cd out
+          echo "commit ${GITHUB_SHA} · run ${GITHUB_RUN_ID} · $(date -u '+%F %T UTC') · clickthrough ${{ needs.clickthrough.result }} · model ${{ needs.model.result }}" > RUN.txt
+          git init -q -b e2e-results
+          git config user.name "audition-ci"
+          git config user.email "audition-ci@users.noreply.github.com"
+          git add -A
+          git commit -qm "E2E results for ${GITHUB_SHA::7} (run ${GITHUB_RUN_ID})"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" e2e-results

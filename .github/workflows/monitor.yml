@@ -1,0 +1,40 @@
+name: Live monitor
+# L5: every 30 minutes, check the deployed site, its model files and a full click-through on the live URL.
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+env:
+  SITE: https://jonasjuchelka.com/audition/
+  PLAYWRIGHT_VERSION: 1.52.0
+jobs:
+  live:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - name: HTTP checks
+        run: |
+          set -u
+          fail=0
+          check() { code=$(curl -s -o /dev/null -w '%{http_code}' "$1"); echo "$code $1"; [ "$code" = "200" ] || fail=1; }
+          curl -s "$SITE" -o page.html
+          grep -q "<title>Audition</title>" page.html && echo "title ok" || { echo "title missing"; fail=1; }
+          for f in "" js/main.js assets/app.css js/gaze/engines.js js/gaze/logic.js js/views/room.js; do check "$SITE$f"; done
+          check https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/vision_bundle.mjs
+          check https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+          code=$(curl -s -o /dev/null -w '%{http_code}' "${SITE}vendor/mediapipe/face_landmarker.task"); echo "$code self-hosted model (optional)"
+          exit $fail
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - run: npm i --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
+      - run: npx playwright install --with-deps chromium
+      - name: Click-through on the live site
+        run: OUT=live-out node tests/e2e/run.mjs "$SITE" desktop
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: live-monitor
+          path: live-out
+          retention-days: 3

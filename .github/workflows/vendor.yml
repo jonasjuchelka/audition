@@ -1,0 +1,44 @@
+name: Vendor MediaPipe
+# Copies the MediaPipe Tasks Vision bundle, its WebAssembly files and the Face Landmarker model into vendor/mediapipe,
+# so the site does not depend on a CDN during a demo. Runs when this file changes or by hand.
+on:
+  push:
+    branches: [main]
+    paths: [.github/workflows/vendor.yml]
+  workflow_dispatch:
+permissions:
+  contents: write
+env:
+  TASKS_VISION_VERSION: 0.10.21
+  MODEL_URL: https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task
+jobs:
+  vendor:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Download package and model
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/pkg && cd /tmp/pkg
+          npm pack "@mediapipe/tasks-vision@${TASKS_VISION_VERSION}"
+          tar xzf mediapipe-tasks-vision-*.tgz
+          ls -la package package/wasm
+          cd "$GITHUB_WORKSPACE"
+          rm -rf vendor/mediapipe && mkdir -p vendor/mediapipe/wasm
+          cp /tmp/pkg/package/vision_bundle.mjs vendor/mediapipe/vision_bundle.mjs
+          cp /tmp/pkg/package/vision_bundle.mjs vendor/mediapipe/vision_bundle.js
+          cp /tmp/pkg/package/wasm/* vendor/mediapipe/wasm/
+          cp /tmp/pkg/package/LICENSE vendor/mediapipe/LICENSE 2>/dev/null || true
+          curl -fsSL "$MODEL_URL" -o vendor/mediapipe/face_landmarker.task
+          printf '@mediapipe/tasks-vision %s (Apache-2.0)\nFace Landmarker model: %s\nFetched: %s\n' \
+            "$TASKS_VISION_VERSION" "$MODEL_URL" "$(date -u +%F)" > vendor/mediapipe/VERSION
+          ls -la vendor/mediapipe vendor/mediapipe/wasm
+          du -sh vendor/mediapipe
+      - name: Commit
+        run: |
+          git config user.name "audition-ci"
+          git config user.email "audition-ci@users.noreply.github.com"
+          git add vendor/mediapipe
+          if git diff --cached --quiet; then echo "No changes."; exit 0; fi
+          git commit -m "Vendor MediaPipe tasks-vision ${TASKS_VISION_VERSION} and the Face Landmarker model"
+          git push

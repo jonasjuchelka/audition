@@ -1,0 +1,98 @@
+// Level L4: the real MediaPipe Face Landmarker in Chromium with a fake camera.
+// Usage: node tests/e2e/model.mjs <base-url> [fake-video.y4m]
+// Without a video file Chromium shows its built-in test pattern (no face).
+import { createRequire } from "node:module";
+import fs from "node:fs";
+import path from "node:path";
+
+const require = createRequire(import.meta.url);
+const { chromium } = require("playwright");
+
+const BASE = (process.argv[2] || "http://localhost:8000/").replace(/#.*$/, "");
+const VIDEO = process.argv[3] && fs.existsSync(process.argv[3]) ? path.resolve(process.argv[3]) : null;
+const OUT = process.env.OUT || "e2e-out";
+fs.mkdirSync(OUT, { recursive: true });
+const checks = [];
+const ok = (name, pass, detail = "") => {
+  checks.push({ name, pass: Boolean(pass), detail: String(detail) });
+  console.log(`  ${pass ? "PASS" : "FAIL"} [model${VIDEO ? "+face" : ""}] ${name}${detail ? ` — ${detail}` : ""}`);
+};
+const u = (q, hash) => { const x = new URL(BASE); for (const [k, v] of Object.entries(q)) x.searchParams.set(k, v); x.hash = hash; return x.toString(); };
+const tag = VIDEO ? "face" : "pattern";
+
+const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--ignore-gpu-blocklist", "--enable-unsafe-swiftshader"];
+if (VIDEO) args.push(`--use-file-for-fake-video-capture=${VIDEO}`);
+const browser = await chromium.launch({ args });
+try {
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["camera"] });
+  const page = await context.newPage();
+  const logs = [];
+  page.on("console", m => logs.push(`${m.type()}: ${m.text()}`));
+  page.on("pageerror", e => logs.push(`pageerror: ${e.message}`));
+
+  // Which model sources load on their own?
+  await page.goto(u({}, "#/"));
+  const sources = await page.evaluate(async () => {
+    const m = await import("./js/gaze/engines.js");
+    const out = [];
+    for (const src of m.MEDIAPIPE_SOURCES) {
+      const t = performance.now();
+      try { const e = await m.createMediaPipeEngine({ sources: [src] }); e.close(); out.push({ label: src.label, ok: true, ms: Math.round(performance.now() - t) }); }
+      catch (error) { out.push({ label: src.label, ok: false, error: String(error.message || error).slice(0, 160) }); }
+    }
+    return out;
+  });
+  for (const s of sources) ok(`model source loads: ${s.label}`, s.ok || s.label === "self-hosted", s.ok ? `${s.ms} ms` : s.error);
+  ok("at least one model source loads", sources.some(s => s.ok));
+
+  // Full room flow with the real model.
+  await page.goto(u({ fast: "1" }, "#/room"));
+  await page.reload();
+  await page.locator("#consent").check();
+  const t0 = Date.now();
+  await page.locator("#startBtn").click();
+  await page.getByRole("heading", { name: "Camera ready" }).waitFor({ timeout: 60000 });
+  ok("camera and model ready in under 30 s", Date.now() - t0 < 30000, `${Date.now() - t0} ms`);
+  ok("model source shown", (await page.locator("#srcText").innerText()).startsWith("Face Landmarker"), await page.locator("#srcText").innerText());
+
+  // Watch the chip for 4 seconds.
+  const seen = new Set();
+  for (let i = 0; i < 20; i++) { seen.add(await page.locator("#chipText").innerText()); await page.waitForTimeout(200); }
+  const overlayPixels = await page.evaluate(() => {
+    const c = document.querySelector("#overlay"); const d = c.getContext("2d").getImageData(0, 0, c.width, c.height).data;
+    let n = 0; for (let i = 3; i < d.length; i += 4) if (d[i]) n++; return n;
+  });
+  if (VIDEO) {
+    ok("face detected in the fake camera video", [...seen].some(t => t !== "Face not visible"), [...seen].join(", "));
+    ok("overlay draws landmarks", overlayPixels > 200, `${overlayPixels} px`);
+  } else {
+    ok("test pattern gives 'Face not visible' without crashing", seen.has("Face not visible"), [...seen].join(", "));
+  }
+  await page.screenshot({ path: path.join(OUT, `model-${tag}-01-ready.png`) });
+
+  await page.getByRole("button", { name: "Start calibration" }).click();
+  await page.getByRole("heading", { name: "Ready when you are" }).waitFor({ timeout: 20000 });
+  ok("calibration finishes", true, await page.locator("#calText").innerText());
+  await page.getByRole("button", { name: "Begin audition" }).click();
+  await page.locator("#ans-0").fill("Real-model run.");
+  await page.waitForTimeout(3000);
+  await page.screenshot({ path: path.join(OUT, `model-${tag}-02-questions.png`) });
+  await page.getByRole("button", { name: "Continue to coding task" }).click();
+  await page.getByRole("button", { name: "Submit audition" }).click();
+  await page.waitForFunction(() => location.hash === "#/report", null, { timeout: 15000 });
+  const text = await page.locator("main").innerText();
+  ok("report renders with the real model", text.includes("Audition report") && text.includes("Face Landmarker"));
+  if (VIDEO) ok("report shows the face as visible", !text.includes("Gaze check unavailable"));
+  await page.screenshot({ path: path.join(OUT, `model-${tag}-03-report.png`), fullPage: true });
+  const errs = logs.filter(l => l.startsWith("pageerror"));
+  ok("no page errors", errs.length === 0, errs.join(" | "));
+  fs.writeFileSync(path.join(OUT, `model-${tag}-console.txt`), logs.join("\n"));
+} catch (error) {
+  ok("run completed without exceptions", false, error.message.split("\n")[0]);
+} finally {
+  await browser.close();
+}
+fs.writeFileSync(path.join(OUT, `model-${tag}-results.json`), JSON.stringify({ base: BASE, video: Boolean(VIDEO), checks }, null, 2));
+const failed = checks.filter(c => !c.pass);
+console.log(`\nmodel (${tag}): ${checks.length - failed.length} passed, ${failed.length} failed`);
+process.exit(failed.length ? 1 : 0);

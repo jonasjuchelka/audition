@@ -4,10 +4,11 @@ import { syntheticFace } from "./synthetic.js";
 
 const MODEL_URL = "https://storage.googleapis.com/mediapipe-models/face_landmarker/face_landmarker/float16/1/face_landmarker.task";
 // Same-origin copy first (filled by the vendor workflow), then pinned CDN versions.
+// The self-hosted bundle is a .js copy of vision_bundle.mjs, so any static host serves it with a JavaScript MIME type.
 export const MEDIAPIPE_SOURCES = [
-  { base: new URL("../../vendor/mediapipe/", import.meta.url).href, model: "face_landmarker.task", label: "self-hosted" },
-  { base: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/", model: MODEL_URL, label: "CDN 0.10.21" },
-  { base: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/", model: MODEL_URL, label: "CDN 0.10.14" },
+  { base: new URL("../../vendor/mediapipe/", import.meta.url).href, bundle: "vision_bundle.js", model: "face_landmarker.task", label: "self-hosted" },
+  { base: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.21/", bundle: "vision_bundle.mjs", model: MODEL_URL, label: "CDN 0.10.21" },
+  { base: "https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14/", bundle: "vision_bundle.mjs", model: MODEL_URL, label: "CDN 0.10.14" },
 ];
 
 export async function createMediaPipeEngine({ onStatus = () => {}, sources = MEDIAPIPE_SOURCES } = {}) {
@@ -15,7 +16,7 @@ export async function createMediaPipeEngine({ onStatus = () => {}, sources = MED
   for (const src of sources) {
     try {
       onStatus(`Loading gaze model (${src.label})…`);
-      const vision = await import(/* @vite-ignore */ src.base + "vision_bundle.mjs");
+      const vision = await import(/* @vite-ignore */ src.base + (src.bundle || "vision_bundle.mjs"));
       const fileset = await vision.FilesetResolver.forVisionTasks(src.base + "wasm");
       const modelAssetPath = src.model.startsWith("http") ? src.model : src.base + src.model;
       let landmarker;
