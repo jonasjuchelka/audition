@@ -25,9 +25,8 @@ const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-str
 if (VIDEO) args.push(`--use-file-for-fake-video-capture=${VIDEO}`);
 const browser = BROWSER === "webkit" ? await pw.webkit.launch() : await pw.chromium.launch({ args });
 try {
-  let context;
-  try { context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["camera"] }); }
-  catch { context = await browser.newContext({ viewport: { width: 1280, height: 800 } }); }
+  // WebKit has no "camera" permission in Playwright; its mock capture device is allowed by default.
+  const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, ...(BROWSER === "chromium" ? { permissions: ["camera"] } : {}) });
   const page = await context.newPage();
   const logs = [];
   page.on("console", m => logs.push(`${m.type()}: ${m.text()}`));
