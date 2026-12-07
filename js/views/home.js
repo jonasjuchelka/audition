@@ -4,9 +4,9 @@ export function renderHome(app) {
     <div>
       <p class="eyebrow">AI pre-interview · on-device gaze check</p>
       <h1>Hear every candidate. Review signals, not hunches.</h1>
-      <p class="lede">Audition runs a short, standardized pre-interview: behavioral questions and a small coding task.
-      While the candidate answers, a face model in the browser estimates where they are looking.
-      The reviewer gets one report with the answers, the code and a gaze timeline.</p>
+      <p class="lede">Audition runs a short, standardized pre-interview: Sam, an AI interviewer, asks behavioral questions out loud, then the candidate solves a small coding task.
+      Screen and voice are recorded, and a face model in the browser estimates where the candidate is looking.
+      The reviewer gets one report: transcript, screen recording, code and a gaze timeline.</p>
       <div class="cta">
         <a class="btn primary" href="#/setup">Set up an audition</a>
         <a class="btn secondary" href="#/room">Try the candidate room</a>
@@ -38,7 +38,7 @@ export function renderHome(app) {
     <div class="card"><div class="step-n">1</div><h3>Company sets the audition</h3>
       <p class="small">Role, behavioral questions, a small coding task and time limits. Every candidate gets the same.</p></div>
     <div class="card"><div class="step-n">2</div><h3>Candidate takes it anywhere</h3>
-      <p class="small">On a laptop or an iPhone: consent, a 5-dot calibration, then questions and code. The gaze model runs on the device.</p></div>
+      <p class="small">On a laptop or an iPhone: Sam, an AI interviewer, asks the questions out loud, then a small coding task. Screen and voice are recorded; the gaze model runs on the device.</p></div>
     <div class="card"><div class="step-n">3</div><h3>Reviewer reads one report</h3>
       <p class="small">Answers, code, time on screen, look-aways with timestamps and integrity flags. A person decides.</p></div>
   </section>
@@ -57,7 +57,7 @@ export function renderHome(app) {
     <div class="card">
       <h2>What it does not do</h2>
       <ul class="clean">
-        <li>No video or images leave the device; only the gaze labels go into the report.</li>
+        <li>Camera and screen recordings stay on the device; only the gaze labels and the transcript go into the report. The voice conversation itself runs through ElevenLabs.</li>
         <li>No emotion reading, no face recognition, no automatic rejection.</li>
         <li>Reading notes, thinking, a second monitor or bad lighting can all look like a look-away. That is why the report shows signals for a human reviewer, not a decision.</li>
       </ul>

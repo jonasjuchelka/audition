@@ -4,6 +4,9 @@ import { esc, clock, flash, params } from "../ui.js";
 import { createMediaPipeEngine, createStubEngine } from "../gaze/engines.js";
 import { GazeMonitor, LABEL_TEXT } from "../gaze/monitor.js";
 import { calibrate, DEFAULT_BOX, smooth, summarize, reviewFlags } from "../gaze/logic.js";
+import { startVoice, APP_MESSAGES } from "../voice.js";
+import { screenSupported, startScreenCapture, startRecording, stopStreams } from "../recorder.js";
+import { saveRecording, clearRecording } from "../media-store.js";
 
 const PASTE_FLAG_CHARS = 80;
 const FOCUS_FLAG_MS = 2000;
@@ -19,7 +22,10 @@ export function renderRoom(app) {
     phase: "consent", t0: null, phaseStart: null, technicalAt: null, calibrated: false, box: DEFAULT_BOX,
     answers: cfg.behavioral.map(() => ""), code: cfg.starter, notes: "", integrity: [],
     hiddenAt: null, blurAt: null, timer: null, dead: false, lastCount: 0, lastKeyAt: -1e9, firstInput: {},
+    name: "", voiceWanted: params.voice !== "off", voice: null, voiceState: "off", voiceError: null, transcript: [],
+    voiceEnded: null, capture: null, recorder: null, screenState: params.screen === "off" ? "off" : "none",
   };
+  const canShare = () => params.screen === "stub" || (params.screen === "on" && screenSupported());
   const rel = () => (S.t0 === null ? 0 : performance.now() - S.t0);
 
   app.innerHTML = `
@@ -27,6 +33,8 @@ export function renderRoom(app) {
   <div class="roombar" id="roombar">
     <div class="rb-phase"><span class="rb-step" id="rbPhase">Not started</span><strong class="rb-timer" id="rbTimer">–:––</strong></div>
     <span class="rb-count" id="rbCount" hidden>Look-aways: <b id="rbCountN">0</b></span>
+    <span class="vchip" id="vchip" hidden><span class="vdot"></span><span id="vchipText">Sam</span></span>
+    <span class="rchip" id="rchip" hidden title="Screen and voice are being recorded on this device"><span class="rdot"></span>REC</span>
     <div class="chip" id="chip" role="status" aria-live="polite"><span class="dot"></span><span id="chipText">Camera off</span></div>
   </div>
   <div class="room-grid">
@@ -61,22 +69,26 @@ export function renderRoom(app) {
       <h2>${esc(cfg.role)} at ${esc(cfg.company)}</h2>
       <p>About ${minutes(DUR.behavioral + DUR.technical)}: ${cfg.behavioral.length} short question${cfg.behavioral.length === 1 ? "" : "s"}, then a small coding task.</p>
       <ul class="clean small" style="margin-bottom:14px">
-        <li>First, a 5-dot calibration so the app knows where your screen is.</li>
-        <li>During the audition the camera estimates where you look. The video is processed on this device and never uploaded.</li>
-        <li>The reviewer sees your answers, your code and a gaze summary. A person makes every decision.</li>
+        ${S.voiceWanted ? `<li><b>Sam, an AI interviewer</b>, asks the questions out loud and you answer by speaking. Your voice is sent to ElevenLabs to run the conversation.</li>` : ""}
+        ${S.screenState !== "off" ? `<li><b>Your entire screen and your voice are recorded</b> on this device for the reviewer${canShare() ? "" : " (needs a computer; on this device the audition runs without it)"}.</li>` : ""}
+        <li>The camera estimates where you look. The camera video is processed on this device and never uploaded.</li>
+        <li>First, a 5-dot calibration so the app knows where your screen is. A person reviews everything and makes every decision.</li>
       </ul>
-      <label class="check"><input type="checkbox" id="consent"> <span>I agree that the camera is used on this device for the gaze check during this audition.</span></label>
+      ${S.voiceWanted ? `<label for="candName">Your name <span class="small">(Sam uses it to greet you)</span><input id="candName" class="field" autocomplete="name" value="${esc(S.name)}"></label>` : ""}
+      <label class="check"><input type="checkbox" id="consent"> <span>I agree to the camera gaze check${S.voiceWanted ? ", the voice interview" : ""}${S.screenState !== "off" && canShare() ? " and the screen and voice recording" : ""} during this audition.</span></label>
       <div class="actions">
         <button class="btn primary" id="startBtn" disabled>Start</button>
       </div>
       <p class="small" style="margin-top:10px">${S.useStub
         ? "Simulated camera is on (demo mode): the gaze data will be scripted."
         : `No camera? <button class="linkish" id="useSim">Use simulated camera (demo mode)</button>`}</p>`;
-    const consent = $("#consent"), start = $("#startBtn");
-    consent.onchange = () => { start.disabled = !consent.checked; };
+    const consent = $("#consent"), start = $("#startBtn"), nameEl = $("#candName");
+    const ready = () => { S.name = nameEl ? nameEl.value.trim() : ""; start.disabled = !consent.checked || (S.voiceWanted && !S.name); };
+    consent.onchange = ready;
+    if (nameEl) nameEl.oninput = ready;
     start.onclick = () => startCamera();
     const sim = $("#useSim");
-    if (sim) sim.onclick = () => { S.useStub = true; stageConsent(); $("#consent").checked = true; $("#startBtn").disabled = false; };
+    if (sim) sim.onclick = () => { S.useStub = true; stageConsent(); $("#consent").checked = true; $("#consent").onchange(); };
   }
 
   function stageBusy(text) {
@@ -96,7 +108,7 @@ export function renderRoom(app) {
       </div>`;
     $("#simBtn").onclick = () => { S.useStub = true; startCamera(); };
     $("#retryBtn").onclick = () => startCamera();
-    $("#noGazeBtn").onclick = () => { S.gaze = false; setChip(null, "Gaze check off"); $("#calText").textContent = "Not used"; startAudition(); };
+    $("#noGazeBtn").onclick = () => { S.gaze = false; stopGaze(); setChip(null, "Gaze check off"); $("#calText").textContent = "Not used"; stageCalibrated(); };
   }
 
   function stageReady() {
@@ -122,26 +134,36 @@ export function renderRoom(app) {
   function stageCalibrated() {
     S.phase = "calibrated"; app.dataset.phase = "ready";
     stage.innerHTML = `
-      <p class="notice ok" id="calNotice">${S.calibrated ? "Calibrated." : "Using the default screen box."} The dot in the gaze map should sit inside the box while you look at the screen.</p>
+      ${S.gaze ? `<p class="notice ok" id="calNotice">${S.calibrated ? "Calibrated." : "Using the default screen box."} The dot in the gaze map should sit inside the box while you look at the screen.</p>` : `<p class="notice warn" id="calNotice">The gaze check is off for this audition.</p>`}
       <h2 style="margin-top:14px">Ready when you are</h2>
       <p>The timer starts with the first question. The coding task follows automatically after ${clock(DUR.behavioral)}.</p>
+      ${S.voiceWanted ? `<p class="small">Sam will talk to you through your speakers or headphones. Allow the microphone when asked.</p>` : ""}
+      ${S.screenState === "off" ? "" : canShare()
+        ? `<p class="small" id="shareHint">Next, your browser asks which screen to share: choose <b>Entire screen</b>.</p>`
+        : `<p class="notice" style="margin-bottom:0">Screen recording needs a computer. On this device the audition runs with the camera and voice only.</p>`}
+      <p class="notice err" id="shareErr" hidden></p>
       <div class="actions">
-        <button class="btn primary" id="goBtn">Begin audition</button>
+        <button class="btn primary" id="goBtn">${S.screenState !== "off" && canShare() ? "Share screen and begin" : "Begin audition"}</button>
         <button class="btn ghost" id="recalBtn">Calibrate again</button>
+        ${S.screenState !== "off" && canShare() ? `<button class="linkish" id="noShareBtn">Begin without screen recording</button>` : ""}
       </div>`;
-    $("#goBtn").onclick = () => startAudition();
+    $("#goBtn").onclick = () => begin(S.screenState !== "off" && canShare());
     $("#recalBtn").onclick = () => runCalibration();
+    const noShare = $("#noShareBtn");
+    if (noShare) noShare.onclick = () => { S.screenState = "skipped"; begin(false); };
   }
 
   function stageBehavioral() {
     app.dataset.phase = "behavioral";
+    const talk = S.voiceState !== "off";
     stage.innerHTML = `
       <p class="qnum">Part 1 of 2 · Questions</p>
       <h2>Tell us how you work</h2>
-      <p class="small">Answer in a few sentences. You can move on early.</p>
+      <p class="small" id="modeHint">${talk ? "Sam asks these questions out loud. <b>Answer by speaking.</b> Notes are optional." : "Answer in a few sentences. You can move on early."}</p>
+      ${talk ? transcriptBox() : ""}
       ${cfg.behavioral.map((q, i) => `
         <div class="qblock"><label for="ans-${i}"><span class="small">Question ${i + 1}</span><br>${esc(q)}</label>
-        <textarea class="field" id="ans-${i}" data-field="answer ${i + 1}" rows="4">${esc(S.answers[i])}</textarea></div>`).join("")}
+        <textarea class="field" id="ans-${i}" data-field="answer ${i + 1}" rows="${talk ? 2 : 4}" placeholder="${talk ? "Notes (optional)" : ""}">${esc(S.answers[i])}</textarea></div>`).join("")}
       <div class="actions"><button class="btn primary" id="nextBtn">Continue to coding task</button></div>`;
     stage.querySelectorAll("textarea").forEach((t, i) => { t.oninput = () => { S.answers[i] = t.value; }; });
     $("#nextBtn").onclick = () => toTechnical();
@@ -153,6 +175,7 @@ export function renderRoom(app) {
       <p class="qnum">Part 2 of 2 · Coding task</p>
       <h2>Fix the function</h2>
       <p class="task">${esc(cfg.task)}</p>
+      ${S.voiceState !== "off" ? transcriptBox() : ""}
       <label for="code" style="margin-top:14px">Code <span class="small">(Tab indents; press Esc, then Tab, to leave the editor)</span></label>
       <textarea id="code" class="field code" data-field="code editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="10">${esc(S.code)}</textarea>
       <label for="notes" style="margin-top:14px">Notes</label>
@@ -284,11 +307,86 @@ export function renderRoom(app) {
   }
 
   /* ---------- audition ---------- */
+  // "Share screen and begin": ask for the screen (needs this click), start recording, start the voice interviewer.
+  async function begin(share) {
+    const go = $("#goBtn"); if (go) go.disabled = true;
+    if (share) {
+      try {
+        S.capture = await startScreenCapture({ stub: params.screen === "stub" });
+        S.screenState = "shared";
+        S.capture.screen.getVideoTracks()[0]?.addEventListener("ended", () => {
+          if (S.phase === "behavioral" || S.phase === "technical") {
+            S.integrity.push({ type: "screen_share_stopped", t: Math.round(rel()) });
+            flash("Screen sharing stopped. The timer continues; this is noted for the reviewer.");
+          }
+        });
+      } catch (error) {
+        if (go) go.disabled = false;
+        const box = $("#shareErr"); box.textContent = error.message; box.hidden = false;
+        return;
+      }
+    }
+    startAudition();
+  }
+
+  function startVoiceInterview() {
+    if (!S.voiceWanted) return;
+    S.voiceState = "connecting"; setVoiceChip();
+    let endedResolve; S.voiceEnded = new Promise(r => { endedResolve = r; });
+    startVoice({
+      stub: params.voice === "stub",
+      dynamicVariables: {
+        candidate_name: S.name || "there", company: cfg.company, role: cfg.role,
+        behavioral_questions: cfg.behavioral.map((q, i) => `${i + 1}. ${q}`).join("\n"),
+        coding_task: `${cfg.task}\n\n${cfg.starter}`,
+      },
+      onMessage: m => {
+        if (Object.values(APP_MESSAGES).includes(m.text)) return;
+        S.transcript.push({ t: Math.round(rel()), source: m.source, text: m.text });
+        renderTranscript();
+      },
+      onMode: mode => { if (S.voiceState !== "ended") { S.voiceState = mode === "speaking" ? "speaking" : "listening"; setVoiceChip(); } },
+      onEnd: () => { const early = S.phase === "behavioral" || S.phase === "technical"; S.voiceState = "ended"; setVoiceChip(); endedResolve(); if (early && !S.voiceError) voiceFailed("The voice interview ended early."); },
+      onError: text => console.warn("[voice]", text),
+    }).then(v => {
+      if (S.dead || S.phase === "done") { v.end(); return; }
+      S.voice = v; S.conversationId = v.id();
+      if (S.voiceState === "connecting") { S.voiceState = "listening"; setVoiceChip(); }
+    }).catch(error => { endedResolve(); voiceFailed(error.message); });
+  }
+
+  function voiceFailed(message) {
+    S.voiceError = message; S.voiceState = "off"; setVoiceChip();
+    if (S.phase === "behavioral") stageBehavioral(); else if (S.phase === "technical") stageTechnical();
+    flash(`${message} Type your answers instead.`);
+  }
+
+  function setVoiceChip() {
+    const el = $("#vchip"); if (!el) return;
+    el.hidden = S.voiceState === "off" || S.voiceState === "ended";
+    el.dataset.state = S.voiceState;
+    $("#vchipText").textContent = S.voiceState === "connecting" ? "Sam connecting…" : S.voiceState === "speaking" ? "Sam speaking" : "Sam listening";
+  }
+
+  function transcriptBox() {
+    return `<div class="transcript" id="transcript" aria-live="polite" aria-label="Live transcript"><p class="small" style="margin:0">Live transcript</p><div id="tlines"></div></div>`;
+  }
+  function renderTranscript() {
+    const box = $("#tlines"); if (!box) return;
+    box.innerHTML = S.transcript.slice(-6).map(l => `<p class="tl ${l.source}"><b>${l.source === "ai" ? "Sam" : "You"}</b> ${esc(l.text)}</p>`).join("");
+    box.parentElement.scrollTop = box.parentElement.scrollHeight;
+  }
+
   function startAudition() {
     S.engine?.reset?.();
     S.t0 = performance.now();
     S.monitor?.record(S.t0);
+    if (S.capture) {
+      try { S.recorder = startRecording(S.capture); $("#rchip").hidden = false; }
+      catch (error) { flash(error.message); S.screenState = "failed"; }
+    }
     S.phase = "behavioral"; S.phaseStart = S.t0;
+    startVoiceInterview();
     $("#rbPhase").textContent = "Questions";
     $("#rbCount").hidden = !S.gaze;
     stageBehavioral();
@@ -308,6 +406,7 @@ export function renderRoom(app) {
     S.technicalAt = rel();
     S.phase = "technical"; S.phaseStart = performance.now();
     $("#rbPhase").textContent = "Coding task";
+    S.voice?.send(APP_MESSAGES.technical);
     stageTechnical();
     window.scrollTo({ top: 0 });
   }
@@ -371,7 +470,7 @@ export function renderRoom(app) {
     window.removeEventListener("focus", onFocus);
   }
 
-  function submit(reason) {
+  async function submit(reason) {
     if (S.phase !== "behavioral" && S.phase !== "technical") return;
     const end = Math.round(rel());
     if (S.phase === "behavioral") S.technicalAt = end;
@@ -379,6 +478,25 @@ export function renderRoom(app) {
     S.phase = "done";
     detachAudition();
     const raw = S.monitor ? S.monitor.stopRecording() : [];
+    app.dataset.phase = "starting";
+    stage.innerHTML = `<h2>Finishing</h2><p class="status-line"><span class="spinner" aria-hidden="true"></span><span>Saving your audition${S.voice ? " and saying goodbye" : ""}…</span></p>`;
+    // Let Sam say goodbye (the agent ends the call itself), but never wait long.
+    if (S.voice) {
+      S.voice.send(APP_MESSAGES.wrapUp);
+      await Promise.race([S.voiceEnded, sleep(fast ? 2500 : 9000)]);
+      await S.voice.end();
+    }
+    let recording = null;
+    if (S.recorder) {
+      const blob = await S.recorder.stop();
+      if (blob && blob.size) {
+        const saved = await saveRecording(blob);
+        recording = { bytes: blob.size, mime: blob.type, duration_ms: end, surface: S.capture?.surface || null, has_audio: Boolean(S.capture?.mic), saved };
+      }
+    }
+    if (!recording) await clearRecording();
+    stopStreams(S.capture?.screen, S.capture?.mic);
+    $("#rchip").hidden = true;
     const labels = smooth(raw.map(s => s.label));
     const samples = raw.map((s, i) => ({ ...s, label: labels[i] }));
     const summary = summarize(samples);
@@ -398,6 +516,9 @@ export function renderRoom(app) {
       gaze_flags: S.gaze && samples.length ? reviewFlags(summary) : [{ level: "info", text: "Gaze check unavailable: the camera was not used." }],
       integrity: S.integrity,
       gaze_error: S.gazeError || null,
+      voice: { used: S.voiceWanted && !S.voiceError && S.transcript.length > 0, simulated: params.voice === "stub", conversation_id: S.conversationId || null, error: S.voiceError },
+      transcript: S.transcript,
+      recording: recording || { none: true, reason: S.screenState === "off" ? "off" : S.screenState === "skipped" ? "skipped by the candidate" : canShare() ? "not available" : "needs a computer" },
     };
     if (S.gazeError) result.gaze_flags = [{ level: "info", text: `Gaze check stopped${S.gazeError.t != null ? ` at ${Math.floor(S.gazeError.t / 60000)}:${String(Math.floor(S.gazeError.t / 1000) % 60).padStart(2, "0")}` : ""}: the browser could not run the face model.` }, ...result.gaze_flags];
     store.saveResult(result);
@@ -490,6 +611,9 @@ export function renderRoom(app) {
 
   return () => {
     S.dead = true;
+    S.voice?.end();
+    S.recorder?.stop();
+    stopStreams(S.capture?.screen, S.capture?.mic);
     delete app.dataset.phase;
     app.classList.remove("bigcam");
     detachAudition();

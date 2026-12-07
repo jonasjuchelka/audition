@@ -8,10 +8,10 @@ export const DEFAULT_CONFIG = {
     "Tell me about a time you shipped something under a hard deadline. What did you cut, and why?",
     "Describe a disagreement with a teammate about a technical decision. How was it resolved?",
   ],
-  task: "Fix top_k_frequent(nums, k): it should return the k most frequent numbers, most frequent first. Write one or two sentences in the notes box explaining your fix.",
+  task: "Fix top_k_frequent(nums, k): it should return the k most frequent numbers, most frequent first. Explain your fix out loud (or in the notes box).",
   starter: "def top_k_frequent(nums, k):\n    counts = {}\n    for n in nums:\n        counts[n] = counts.get(n, 0) + 1\n    # BUG: sorts by number, not by frequency\n    return sorted(counts)[:k]\n",
   behavioralSeconds: 60,
-  technicalSeconds: 120,
+  technicalSeconds: 60,
 };
 
 function read(key) {

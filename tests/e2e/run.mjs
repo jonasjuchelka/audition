@@ -82,7 +82,7 @@ async function happyPath(profile) {
     const errors = [];
     page.on("pageerror", e => errors.push(`pageerror: ${e.message}`));
     page.on("console", m => { if (m.type() === "error") errors.push(`console: ${m.text()}`); });
-    const q = { engine: "stub", fast: "1" };
+    const q = { engine: "stub", fast: "1", voice: "stub", screen: "stub" };
 
     // 1 Home
     const t0 = Date.now();
@@ -101,8 +101,8 @@ async function happyPath(profile) {
     await page.fill("input[name=role]", "Backend Engineer");
     await page.getByRole("button", { name: "+ Add question" }).click();
     await page.locator("textarea[name=q]").last().fill("What are you most proud of?");
-    await page.getByRole("button", { name: "Demo timings (45 s + 60 s)" }).click();
-    run.ok("2 demo timings fill 45 s and 60 s", (await page.inputValue("input[name=behavioralSeconds]")) === "45" && (await page.inputValue("input[name=technicalSeconds]")) === "60");
+    await page.getByRole("button", { name: "Demo timings (1 min + 1 min)" }).click();
+    run.ok("2 demo timings fill 60 s and 60 s", (await page.inputValue("input[name=behavioralSeconds]")) === "60" && (await page.inputValue("input[name=technicalSeconds]")) === "60");
     await page.getByRole("button", { name: "Save audition" }).click();
     await page.locator("#summary").waitFor({ state: "visible" });
     run.ok("2 summary shows candidate link", (await page.inputValue("#candLink")).includes("#/room"));
@@ -118,7 +118,10 @@ async function happyPath(profile) {
     run.ok("3 start disabled before consent", await page.locator("#startBtn").isDisabled());
     run.ok("3 text says video is not uploaded", (await page.locator("#stage").innerText()).includes("never uploaded"));
     run.ok("3 room shows the configured role", (await page.locator("#stage h2").innerText()).includes("Backend Engineer at Test Co E2E"));
+    run.ok("3 consent names the voice interview and the screen recording", /Sam, an AI interviewer/.test(await page.locator("#stage").innerText()) && /entire screen and your voice are recorded/i.test(await page.locator("#stage").innerText()));
     await page.locator("#consent").check();
+    run.ok("3 start needs the candidate's name (Sam greets by name)", await page.locator("#startBtn").isDisabled());
+    await page.fill("#candName", "Alex Tester");
     run.ok("3 start enabled after consent", await page.locator("#startBtn").isEnabled());
     const v = await page.evaluate(() => { const el = document.querySelector("video"); return { playsinline: el.hasAttribute("playsinline"), muted: el.muted }; });
     run.ok("3 video is playsinline and muted", v.playsinline && v.muted);
@@ -143,9 +146,15 @@ async function happyPath(profile) {
     const cal = await page.locator("#calText").innerText();
     run.ok("5 calibrated with 5 points", cal.startsWith("5-point"), cal);
 
-    // 6 Questions
-    await page.getByRole("button", { name: "Begin audition" }).click();
+    // 6 Questions (screen shared, recording, Sam talking)
+    run.ok("6 begin button shares the screen", (await page.locator("#goBtn").innerText()) === "Share screen and begin");
+    await page.locator("#goBtn").click();
     await page.locator("#ans-0").waitFor();
+    await page.locator("#rchip").waitFor({ state: "visible", timeout: 5000 });
+    run.ok("6 recording indicator shown", true);
+    await page.waitForFunction(() => document.querySelectorAll("#tlines .tl").length >= 2, null, { timeout: 8000 });
+    run.ok("6 live transcript shows Sam and the candidate", (await page.locator("#tlines").innerText()).includes("Sam") && (await page.locator("#tlines").innerText()).includes("You"));
+    run.ok("6 voice chip shows Sam", await page.locator("#vchip").isVisible() || profile !== "desktop");
     const tA = await page.locator("#rbTimer").innerText();
     await page.locator("#ans-0").fill("I cut scope to the core flow and shipped on time.");
     await page.waitForTimeout(1300);
@@ -183,6 +192,8 @@ async function happyPath(profile) {
     await page.getByRole("heading", { name: "Fix the function" }).waitFor({ timeout: 15000 });
     const code = page.locator("#code");
     run.ok("7 editor has the starter code", (await code.inputValue()).includes("def top_k_frequent"));
+    await page.waitForFunction(() => /switch to the technical part/.test(document.querySelector("#tlines")?.textContent || ""), null, { timeout: 5000 });
+    run.ok("7 Sam switches to the technical part", true);
     await code.click();
     await page.keyboard.press("ControlOrMeta+End");
     await page.keyboard.press("End");
@@ -227,10 +238,17 @@ async function happyPath(profile) {
     run.ok("11 response time shown (first keystroke)", /Started typing after \d+\.\d s · \d+ words/.test(R.text) && /First edit after \d+\.\d s into the coding task/.test(R.text));
     run.ok("11 note: signals for a human reviewer, not a decision", R.text.includes("signals for a human reviewer, not a decision"));
     run.ok("11 simulated data is labelled", R.text.includes("Simulated camera: scripted gaze data"));
+    run.ok("11 interview transcript with Sam and the candidate", /Interview transcript/i.test(R.text) && /Sam/.test(R.text) && /Candidate/.test(R.text) && R.text.includes("Goodbye"));
+    await page.waitForFunction(() => Number(document.querySelector("#recVideo")?.dataset.bytes || 0) > 1000, null, { timeout: 8000 });
+    run.ok("11 screen recording playable in the report", Number(await page.locator("#recVideo").getAttribute("data-bytes")) > 1000, `${await page.locator("#recVideo").getAttribute("data-bytes")} bytes`);
+    await page.locator("#transcriptSection .seek").nth(2).click();
+    await page.waitForTimeout(400);
+    run.ok("11 clicking a transcript time jumps in the recording", (await page.evaluate(() => document.querySelector("#recVideo").currentTime)) > 0.5);
     await uiRules(run, page, "report");
     // Hover tooltip on the timeline (desktop only)
     if (profile === "desktop") {
       const svg = page.locator("#timeline svg");
+      await svg.scrollIntoViewIfNeeded();
       const b = await svg.boundingBox();
       await page.mouse.move(b.x + b.width * 0.4, b.y + b.height / 2);
       run.ok("11 timeline tooltip on hover", await page.locator(".tl-tip").isVisible());
@@ -281,7 +299,7 @@ async function noCamera() {
       const err = () => Promise.reject(Object.assign(new Error("Permission denied"), { name: "NotAllowedError" }));
       if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = err;
     });
-    await page.goto(url({ fast: "1" }, "#/room"));
+    await page.goto(url({ fast: "1", voice: "off", screen: "off" }, "#/room"));
     await page.locator("#consent").check();
     await page.locator("#startBtn").click();
     await page.getByRole("heading", { name: "The gaze check could not start" }).waitFor({ timeout: 15000 });
@@ -290,6 +308,7 @@ async function noCamera() {
     run.ok("camera denied: demo-mode button", await page.getByRole("button", { name: "Use simulated camera (demo mode)" }).isVisible());
     await run.snap(page, "denied");
     await page.getByRole("button", { name: "Continue without gaze check" }).click();
+    await page.getByRole("button", { name: "Begin audition" }).click();
     await page.getByRole("button", { name: "Continue to coding task" }).click();
     await page.getByRole("button", { name: "Submit audition" }).click();
     await page.waitForFunction(() => location.hash === "#/report");
@@ -299,7 +318,7 @@ async function noCamera() {
     await run.snap(page, "report-nogaze", true);
 
     // Demo-mode button from the error page works.
-    await page.goto(url({ fast: "1" }, "#/room"));
+    await page.goto(url({ fast: "1", voice: "off", screen: "off" }, "#/room"));
     await page.reload();
     await page.locator("#consent").check();
     await page.locator("#startBtn").click();
@@ -318,7 +337,7 @@ async function noCamera() {
       Storage.prototype.getItem = deny; Storage.prototype.setItem = deny; Storage.prototype.removeItem = deny;
       if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error("x"), { name: "NotAllowedError" }));
     });
-    await p2.goto(url({ fast: "1" }, "#/setup"));
+    await p2.goto(url({ fast: "1", voice: "off", screen: "off" }, "#/setup"));
     await p2.fill("input[name=company]", "No Storage Inc");
     await p2.getByRole("button", { name: "Save audition" }).click();
     await p2.locator("#summary").waitFor({ state: "visible" });
@@ -327,6 +346,7 @@ async function noCamera() {
     await p2.locator("#consent").check();
     await p2.locator("#startBtn").click();
     await p2.getByRole("button", { name: "Continue without gaze check" }).click();
+    await p2.getByRole("button", { name: "Begin audition" }).click();
     await p2.locator("#ans-0").fill("Storage test");
     await p2.getByRole("button", { name: "Continue to coding task" }).click();
     await p2.getByRole("button", { name: "Submit audition" }).click();

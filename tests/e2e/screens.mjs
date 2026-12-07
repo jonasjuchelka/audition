@@ -9,7 +9,7 @@ const { chromium, devices } = require("playwright");
 const BASE = (process.argv[2] || "http://localhost:8000/").replace(/#.*$/, "");
 const OUT = process.argv[3] || "docs";
 fs.mkdirSync(OUT, { recursive: true });
-const link = hash => { const u = new URL(BASE); u.searchParams.set("engine", "stub"); u.hash = hash; return u.toString(); };
+const link = hash => { const u = new URL(BASE); u.searchParams.set("engine", "stub"); u.searchParams.set("voice", "stub"); u.searchParams.set("screen", "stub"); u.hash = hash; return u.toString(); };
 
 async function run(name, ctxOpts) {
   const browser = await chromium.launch();
@@ -19,11 +19,12 @@ async function run(name, ctxOpts) {
   await page.screenshot({ path: path.join(OUT, `${name}-home.png`) });
   await page.goto(link("#/room"));
   await page.locator("#consent").check();
+  await page.fill("#candName", "Alex Rivera");
   await page.locator("#startBtn").click();
   await page.getByRole("button", { name: "Start calibration" }).click();
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(OUT, `${name}-calibration.png`) });
-  await page.getByRole("button", { name: "Begin audition" }).click({ timeout: 20000 });
+  await page.locator("#goBtn").click({ timeout: 20000 });
   await page.waitForTimeout(3800);
   await page.locator("#ans-0").fill("We had two weeks to launch the payments page. I cut the saved-cards feature, shipped the core checkout, and added saved cards in the next sprint.");
   await page.waitForTimeout(2600);

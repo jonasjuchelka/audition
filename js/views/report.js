@@ -3,6 +3,7 @@ import { store } from "../store.js";
 import { esc, stamp, secs, flash } from "../ui.js";
 import { segment } from "../gaze/logic.js";
 import { LABEL_TEXT } from "../gaze/monitor.js";
+import { loadRecording } from "../media-store.js";
 
 const FILL = { screen: "#10b981", left: "#f59e0b", right: "#f59e0b", up: "#f59e0b", down: "#f59e0b", no_face: "#94a3b8" };
 const DIR = { left: "left", right: "right", up: "up", down: "down" };
@@ -81,15 +82,18 @@ export function renderReport(app) {
     </section>
   </div>
 
+  ${voiceSection(r)}
+  ${recordingSection(r)}
+
   <section class="card" style="margin-top:16px">
     <h2>Events</h2>
     ${events.length ? `<div style="overflow-x:auto"><table id="eventsTable"><thead><tr><th>Time</th><th>Event</th><th>Duration</th></tr></thead><tbody>
-      ${events.map(e => `<tr data-kind="${e.kind}"><td class="num">${stamp(e.t)}</td><td>${esc(e.what)}</td><td class="num">${e.dur == null ? "–" : secs(e.dur)}</td></tr>`).join("")}
+      ${events.map(e => `<tr data-kind="${e.kind}"><td class="num"><button class="seek" data-t="${e.t}" title="Play the screen recording from here" hidden>${stamp(e.t)}</button><span class="seek-off">${stamp(e.t)}</span></td><td>${esc(e.what)}</td><td class="num">${e.dur == null ? "–" : secs(e.dur)}</td></tr>`).join("")}
     </tbody></table></div>` : `<p class="small" style="margin:0">No look-aways, no missing face and no integrity events.</p>`}
   </section>
 
   <section class="card" style="margin-top:16px">
-    <h2>Answers</h2>
+    <h2>${r.voice?.used ? "Written notes" : "Answers"}</h2>
     ${(r.answers || []).map((a, i) => `<p style="margin:12px 0 0"><b>${i + 1}. ${esc(a.question)}</b></p><div class="answer">${a.answer ? esc(a.answer) : `<span class="small">(no answer)</span>`}</div>${a.first_input_ms != null ? `<p class="small resp" style="margin:-8px 0 14px">Started typing after ${secs(a.first_input_ms)} · ${wordCount(a.answer)} words</p>` : ""}`).join("")}
     <h2 style="margin-top:20px">Coding task</h2>
     <p class="small">${esc(r.task)}</p>
@@ -106,6 +110,7 @@ export function renderReport(app) {
     ${openFileButton()}
   </div>`;
 
+  wireRecording(app, r);
   app.querySelector("#dlBtn").onclick = () => {
     const blob = new Blob([JSON.stringify(r, null, 2)], { type: "application/json" });
     const a = document.createElement("a");
@@ -192,3 +197,58 @@ function wireOpenFile(app) {
 }
 
 function wordCount(text) { return (String(text || "").trim().match(/\S+/g) || []).length; }
+
+// Voice interview with Sam (ElevenLabs): the transcript, with times on the audition clock.
+function voiceSection(r) {
+  const lines = r.transcript || [];
+  if (!r.voice && !lines.length) return "";
+  const head = `<h2>Interview transcript</h2>`;
+  if (!lines.length) {
+    return `<section class="card" style="margin-top:16px">${head}<p class="notice warn" style="margin:0">No voice interview${r.voice?.error ? `: ${esc(r.voice.error)}` : "."} The candidate typed the answers.</p></section>`;
+  }
+  return `<section class="card" style="margin-top:16px" id="transcriptSection">${head}
+    <p class="small">Sam, the AI interviewer (ElevenLabs), asked the questions; the candidate answered out loud.${r.voice?.simulated ? " <b>Simulated conversation (demo mode).</b>" : ""}${r.voice?.conversation_id && !r.voice?.simulated ? ` Conversation ID ${esc(r.voice.conversation_id)}.` : ""}</p>
+    <div class="tscript">${lines.map(l => `<p class="tl ${l.source === "ai" ? "ai" : "user"}"><button class="seek" data-t="${l.t}" hidden>${stamp(l.t)}</button><span class="seek-off small">${stamp(l.t)}</span> <b>${l.source === "ai" ? "Sam" : "Candidate"}</b> ${esc(l.text)}</p>`).join("")}</div>
+  </section>`;
+}
+
+// Screen + voice recording (kept in this browser, not in the JSON file).
+function recordingSection(r) {
+  const rec = r.recording;
+  if (!rec) return "";
+  if (rec.none) return `<section class="card" style="margin-top:16px"><h2>Screen recording</h2><p class="small" style="margin:0">No screen recording (${esc(rec.reason)}).</p></section>`;
+  return `<section class="card" style="margin-top:16px" id="recSection"><h2>Screen recording</h2>
+    <p class="small">Entire screen${rec.has_audio ? " with the candidate's voice" : ""} · ${(rec.bytes / 1e6).toFixed(1)} MB · stored only in this browser. Click a time in the transcript or the events to jump there.</p>
+    <video id="recVideo" class="recvideo" controls playsinline preload="metadata"></video>
+    <p class="small" id="recMissing" hidden>The recording is not in this browser (it stays on the device where the audition ran).</p>
+    <div class="actions" style="margin-top:10px"><button class="btn secondary" id="recDl" hidden>Download recording</button></div>
+  </section>`;
+}
+
+async function wireRecording(app, r) {
+  if (!r.recording || r.recording.none) return;
+  const blob = await loadRecording();
+  const video = app.querySelector("#recVideo");
+  if (!video) return;
+  if (!blob) { video.hidden = true; app.querySelector("#recMissing").hidden = false; return; }
+  const url = URL.createObjectURL(blob);
+  video.src = url;
+  video.dataset.bytes = String(blob.size);
+  video.addEventListener("loadedmetadata", () => { if (video.currentTime === 0) video.currentTime = 0.1; }, { once: true }); // show the first frame
+  const dl = app.querySelector("#recDl");
+  dl.hidden = false;
+  dl.onclick = () => {
+    const a = document.createElement("a");
+    a.href = url; a.download = `audition-recording-${r.created_at.slice(0, 16).replace(/[-:T]/g, "")}.${/mp4/.test(blob.type) ? "mp4" : "webm"}`;
+    document.body.append(a); a.click(); a.remove();
+  };
+  app.querySelectorAll(".seek").forEach(b => {
+    b.hidden = false;
+    b.nextElementSibling?.classList?.contains("seek-off") && (b.nextElementSibling.hidden = true);
+    b.onclick = () => {
+      video.currentTime = Math.max(0, Number(b.dataset.t) / 1000 - 1);
+      video.play().catch(() => {});
+      video.scrollIntoView({ behavior: "smooth", block: "center" });
+    };
+  });
+}

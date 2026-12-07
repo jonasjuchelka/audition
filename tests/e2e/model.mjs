@@ -75,7 +75,7 @@ try {
   ok("at least one model source loads", sources.some(s => s.ok));
 
   // Full room flow with the real model.
-  await page.goto(u({ fast: "1" }, "#/room"));
+  await page.goto(u({ fast: "1", voice: "off", screen: "off" }, "#/room"));
   await page.reload();
   await page.locator("#consent").check();
   const t0 = Date.now();

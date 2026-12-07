@@ -21,7 +21,7 @@ const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream",
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["camera"] });
   const page = await context.newPage();
-  await page.goto(`${BASE}?fast=1#/room`);
+  await page.goto(`${BASE}?fast=1&voice=off&screen=off#/room`);
   await page.waitForFunction(() => navigator.serviceWorker?.controller, null, { timeout: 15000 });
   ok("service worker controls the page", true);
   await page.locator("#consent").check();

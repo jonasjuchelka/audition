@@ -33,4 +33,7 @@ const q = new URLSearchParams(location.search);
 export const params = {
   engine: q.get("engine") === "stub" ? "stub" : "mediapipe",
   fast: q.get("fast") === "1",
+  // Voice interviewer and screen recording: on by default; "stub" = scripted stand-in (tests/demos), "off" = not used.
+  voice: ["stub", "off"].includes(q.get("voice")) ? q.get("voice") : "on",
+  screen: ["stub", "off"].includes(q.get("screen")) ? q.get("screen") : "on",
 };
