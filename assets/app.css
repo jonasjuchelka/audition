@@ -226,7 +226,9 @@ pre.codeview { background: #0f1b2b; color: #e2e8f0; border-radius: 10px; padding
 }
 @media (max-width: 899px) {
   #app[data-phase="consent"] .cam-card, #app[data-phase="error"] .cam-card { display: none; }
-  #app[data-phase="behavioral"] .stage, #app[data-phase="technical"] .stage { order: -1; }
+  #app[data-phase="behavioral"] .cam-card .kv, #app[data-phase="technical"] .cam-card .kv,
+  #app[data-phase="behavioral"] .cam-card .howto, #app[data-phase="technical"] .cam-card .howto { display: none; }
+  #app[data-phase="behavioral"] .cam-card, #app[data-phase="technical"] .cam-card { padding: 8px; gap: 8px; }
 }
 @media (max-width: 480px) {
   .topbar { padding-top: 6px; padding-bottom: 6px; }
