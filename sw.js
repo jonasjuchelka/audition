@@ -2,6 +2,7 @@
 // App files: network first (always fresh when online), cache as fallback.
 // vendor/ (model + WebAssembly, versioned): cache first, stored on first use.
 const CACHE = "audition-v2";
+const VENDOR_CACHE = "audition-vendor-v1"; // kept across app versions, so the model is not downloaded again
 const CORE = [
   "./", "index.html", "assets/app.css", "assets/favicon.svg", "assets/qr.svg",
   "js/main.js", "js/ui.js", "js/store.js",
@@ -16,7 +17,7 @@ self.addEventListener("install", event => {
 
 self.addEventListener("activate", event => {
   event.waitUntil((async () => {
-    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    for (const key of await caches.keys()) if (key !== CACHE && key !== VENDOR_CACHE) await caches.delete(key);
     await self.clients.claim();
   })());
 });
@@ -36,7 +37,7 @@ async function networkFirst(request) {
 }
 
 async function cacheFirst(request) {
-  const cache = await caches.open(CACHE);
+  const cache = await caches.open(VENDOR_CACHE);
   const cached = await cache.match(request);
   if (cached) return cached;
   const response = await fetch(request);
