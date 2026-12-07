@@ -47,6 +47,7 @@ All tests run on **GitHub Actions** (on every push and every 30 minutes against 
 | Face not visible | Counted as "face not visible", never as a look-away |
 | Phone in portrait | Layout stacks vertically; preview shrinks; everything stays usable |
 | Browser storage blocked | Demo still works for the current tab |
+| Wi-Fi drops during a demo | After one visit with the camera started, page and model load from the service-worker cache |
 
 ## Overnight schedule
 

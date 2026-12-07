@@ -25,7 +25,7 @@ A short, standardized pre-interview with an **on-device gaze check**. The compan
 | [`?fast=1#/room`](https://jonasjuchelka.com/audition/?fast=1#/room) | Test mode: 18 s questions, 16 s coding task |
 | [`#/report`](https://jonasjuchelka.com/audition/#/report) | Report of the last audition in this browser |
 
-Everything is stored in the browser (localStorage). There is no server and no upload.
+Everything is stored in the browser (localStorage). There is no server and no upload. After one visit with the camera started, the site also works offline (service worker, [`sw.js`](sw.js)); `?nosw=1` turns that off.
 
 ## How the gaze check works
 
@@ -67,6 +67,7 @@ The full plan with expected results is in [TESTPLAN.md](TESTPLAN.md).
 | L2 | Full click-through, desktop Chromium 1280×800 | [`tests/e2e/run.mjs`](tests/e2e/run.mjs), [E2E](.github/workflows/e2e.yml) |
 | L3 | Same click-through on iPhone 14 (WebKit) and Pixel 7, plus mobile UI rules | [E2E](.github/workflows/e2e.yml) |
 | L4 | Real Face Landmarker with a fake camera: loads from every source, no crash without a face | [`tests/e2e/model.mjs`](tests/e2e/model.mjs) |
+| L4 | Offline: after one visit the page and the model load with the server switched off | [`tests/e2e/offline.mjs`](tests/e2e/offline.mjs) |
 | L5 | Live site, model files and a click-through on the deployed URL every 30 minutes | [Live monitor](.github/workflows/monitor.yml) |
 
 Each E2E run pushes its screenshots and `results.json` to the [`e2e-results`](https://github.com/jonasjuchelka/audition/tree/e2e-results) branch.

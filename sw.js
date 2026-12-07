@@ -1,0 +1,51 @@
+// Offline support for demos on bad Wi-Fi.
+// App files: network first (always fresh when online), cache as fallback.
+// vendor/ (model + WebAssembly, versioned): cache first, stored on first use.
+const CACHE = "audition-v1";
+const CORE = [
+  "./", "index.html", "assets/app.css", "assets/favicon.svg",
+  "js/main.js", "js/ui.js", "js/store.js",
+  "js/views/home.js", "js/views/setup.js", "js/views/room.js", "js/views/report.js",
+  "js/gaze/logic.js", "js/gaze/engines.js", "js/gaze/monitor.js", "js/gaze/synthetic.js", "js/gaze/mesh.js",
+];
+
+self.addEventListener("install", event => {
+  self.skipWaiting();
+  event.waitUntil(caches.open(CACHE).then(c => c.addAll(CORE)).catch(() => {}));
+});
+
+self.addEventListener("activate", event => {
+  event.waitUntil((async () => {
+    for (const key of await caches.keys()) if (key !== CACHE) await caches.delete(key);
+    await self.clients.claim();
+  })());
+});
+
+async function networkFirst(request) {
+  const cache = await caches.open(CACHE);
+  try {
+    const timeout = new Promise((_, reject) => setTimeout(() => reject(new Error("timeout")), 4000));
+    const response = await Promise.race([fetch(request), timeout]);
+    if (response.ok) cache.put(request, response.clone());
+    return response;
+  } catch (error) {
+    const cached = await cache.match(request, { ignoreSearch: true });
+    if (cached) return cached;
+    throw error;
+  }
+}
+
+async function cacheFirst(request) {
+  const cache = await caches.open(CACHE);
+  const cached = await cache.match(request);
+  if (cached) return cached;
+  const response = await fetch(request);
+  if (response.ok) cache.put(request, response.clone());
+  return response;
+}
+
+self.addEventListener("fetch", event => {
+  const url = new URL(event.request.url);
+  if (event.request.method !== "GET" || url.origin !== self.location.origin) return;
+  event.respondWith(url.pathname.includes("/vendor/") ? cacheFirst(event.request) : networkFirst(event.request));
+});

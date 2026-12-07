@@ -33,3 +33,13 @@ function route() {
 window.addEventListener("hashchange", route);
 window.addEventListener("error", e => console.error("[audition] error:", e.message));
 route();
+
+// Offline support (see sw.js). ?nosw=1 turns it off and removes an installed worker.
+if ("serviceWorker" in navigator) {
+  if (new URLSearchParams(location.search).get("nosw") === "1") {
+    navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {});
+  } else {
+    const register = () => navigator.serviceWorker.register("sw.js").catch(e => console.warn("[audition] offline support unavailable", e));
+    if (document.readyState === "complete") register(); else window.addEventListener("load", register);
+  }
+}

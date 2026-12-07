@@ -57,6 +57,9 @@ jobs:
         run: python3 -m http.server 8000 >/dev/null 2>&1 &
       - name: Real model with the camera test pattern
         run: OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/
+      - name: Offline after one visit (service worker), server shut down
+        if: always()
+        run: OUT=e2e-out node tests/e2e/offline.mjs
       - name: Real model in WebKit (Safari engine), mock camera
         if: always()
         continue-on-error: true
