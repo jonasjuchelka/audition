@@ -6,10 +6,15 @@ on:
   workflow_dispatch:
 jobs:
   unit:
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
         with:
           node-version: 22
+      - name: Canonical face model for the geometry test (MediaPipe, Apache-2.0)
+        run: |
+          mkdir -p tests/fixtures
+          curl -fsSL https://raw.githubusercontent.com/google-ai-edge/mediapipe/master/mediapipe/modules/face_geometry/data/canonical_face_model.obj \
+            -o tests/fixtures/canonical_face_model.obj || echo "download failed; geometry test will be skipped"
       - run: node --test tests/*.test.mjs

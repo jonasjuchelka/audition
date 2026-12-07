@@ -98,6 +98,7 @@ try {
   await page.getByRole("button", { name: "Continue to coding task" }).click();
   await page.getByRole("button", { name: "Submit audition" }).click();
   await page.waitForFunction(() => location.hash === "#/report", null, { timeout: 15000 });
+  await page.locator(".report-head").waitFor();
   const text = await page.locator("main").innerText();
   ok("report renders with the real model", /audition report/i.test(text) && text.includes("Face Landmarker"));
   if (VIDEO) ok("report shows the face as visible", !text.includes("Gaze check unavailable"));

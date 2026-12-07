@@ -292,6 +292,7 @@ async function noCamera() {
     await page.getByRole("button", { name: "Continue to coding task" }).click();
     await page.getByRole("button", { name: "Submit audition" }).click();
     await page.waitForFunction(() => location.hash === "#/report");
+    await page.locator(".report-head").waitFor();
     const text = await page.locator("main").innerText();
     run.ok("report says gaze check unavailable", text.includes("Gaze check unavailable"));
     await run.snap(page, "report-nogaze", true);
@@ -329,6 +330,7 @@ async function noCamera() {
     await p2.getByRole("button", { name: "Continue to coding task" }).click();
     await p2.getByRole("button", { name: "Submit audition" }).click();
     await p2.waitForFunction(() => location.hash === "#/report");
+    await p2.locator(".report-head").waitFor();
     run.ok("storage blocked: report renders", (await p2.locator("main").innerText()).includes("Storage test"));
     run.ok("storage blocked: no page errors", errs.length === 0, errs.join(" | "));
     await ctx2.close();
