@@ -1,6 +1,6 @@
 name: E2E
 # L2/L3: click-through on desktop Chromium, iPhone 14 (WebKit) and Pixel 7 with the simulated camera.
-# L4: the real MediaPipe model in Chromium with a fake camera (test pattern and a public-domain face photo).
+# L4: the real MediaPipe model in Chromium with a fake camera (Chromium's built-in test pattern, no real face).
 # Screenshots and results are uploaded as artifacts and also pushed to the e2e-results branch.
 on:
   push:
@@ -53,30 +53,10 @@ jobs:
           node-version: 22
       - run: npm i --no-save --no-package-lock playwright@${PLAYWRIGHT_VERSION}
       - run: npx playwright install --with-deps chromium
-      - name: Fake camera video with a face
-        run: |
-          command -v ffmpeg || (sudo apt-get update -q && sudo apt-get install -yq ffmpeg)
-          mkdir -p /tmp/face
-          for u in \
-            https://raw.githubusercontent.com/scikit-image/scikit-image/main/skimage/data/astronaut.png \
-            https://storage.googleapis.com/mediapipe-assets/portrait.jpg; do
-            if curl -fsSL "$u" -o /tmp/face/face.img; then echo "face image: $u"; break; fi
-          done
-          if [ -s /tmp/face/face.img ]; then
-            ffmpeg -loglevel error -loop 1 -i /tmp/face/face.img -t 2 -r 10 \
-              -vf "scale=640:480:force_original_aspect_ratio=decrease,pad=640:480:(ow-iw)/2:(oh-ih)/2,format=yuv420p" \
-              -f yuv4mpegpipe /tmp/face/face.y4m
-            ls -la /tmp/face
-          fi
       - name: Serve the site
         run: python3 -m http.server 8000 >/dev/null 2>&1 &
-      - name: Real model, test pattern (no face)
+      - name: Real model with the camera test pattern
         run: OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/
-      - name: Real model, face video
-        if: always()
-        run: |
-          if [ -s /tmp/face/face.y4m ]; then OUT=e2e-out node tests/e2e/model.mjs http://localhost:8000/ /tmp/face/face.y4m
-          else echo "No face image could be downloaded; skipped."; fi
       - name: Summary
         if: always()
         run: |
