@@ -38,6 +38,7 @@ All tests run on **GitHub Actions** (on every push and every 30 minutes against 
 - Camera preview fits the screen; video uses `playsinline` and `muted` (required by iPhone Safari).
 - Text contrast is readable; dark navy header, white cards, green primary buttons.
 - Errors are shown in plain words: camera blocked, model not loaded, no face.
+- Automated accessibility check (axe-core, WCAG 2.1 A/AA) on every page: no serious or critical issues.
 
 ## Failure paths that must work
 
