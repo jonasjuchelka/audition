@@ -22,7 +22,7 @@ Live site: **https://jonasjuchelka.com/audition/**
 | 1:20 | "A five-dot calibration tells the app where my screen is." | *Start calibration*, follow the dots, *Begin audition* |
 | 1:40 | "Now the audition runs: timer, questions…" | Type a short answer. **Look away for 3 seconds** (e.g. at your notes) → look-away counter goes to 1. Glance at the keyboard while typing → chip says *Typing: keyboard glances are fine* |
 | 2:20 | "…and a small coding task." | *Continue to coding task*. Paste a long snippet (≥ 80 characters) → *Large paste noted*. *Submit audition* |
-| 2:50 | "The reviewer gets one report." | Report: on-screen share, look-aways with direction and time, the timeline with the coding-task boundary, integrity flags, answers and code |
+| 2:50 | "The reviewer gets one report." | Report: on-screen share, look-aways with direction and time, the timeline with the coding-task boundary, integrity flags, answers and code with *Started typing after … s* |
 | 3:30 | "These are signals for a human, not a decision. Looking away can mean thinking. That's why the reviewer talks to the candidate." | Point at the blue note on top |
 | 3:45 | "Same link works on an iPhone." | Optional: show the room on the phone |
 

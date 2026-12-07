@@ -90,10 +90,11 @@ export function renderReport(app) {
 
   <section class="card" style="margin-top:16px">
     <h2>Answers</h2>
-    ${(r.answers || []).map((a, i) => `<p style="margin:12px 0 0"><b>${i + 1}. ${esc(a.question)}</b></p><div class="answer">${a.answer ? esc(a.answer) : `<span class="small">(no answer)</span>`}</div>`).join("")}
+    ${(r.answers || []).map((a, i) => `<p style="margin:12px 0 0"><b>${i + 1}. ${esc(a.question)}</b></p><div class="answer">${a.answer ? esc(a.answer) : `<span class="small">(no answer)</span>`}</div>${a.first_input_ms != null ? `<p class="small resp" style="margin:-8px 0 14px">Started typing after ${secs(a.first_input_ms)} · ${wordCount(a.answer)} words</p>` : ""}`).join("")}
     <h2 style="margin-top:20px">Coding task</h2>
     <p class="small">${esc(r.task)}</p>
     <pre class="codeview" id="codeOut">${esc(r.code)}</pre>
+    ${r.code_first_edit_ms != null ? `<p class="small resp" style="margin:6px 0 0">First edit after ${secs(r.code_first_edit_ms)} into the coding task${r.code_changed === false ? " · code unchanged" : ""}</p>` : r.code_changed === false ? `<p class="small resp" style="margin:6px 0 0">Code unchanged from the starter code</p>` : ""}
     <p style="margin:12px 0 0"><b>Notes</b></p>
     <div class="answer">${r.notes ? esc(r.notes) : `<span class="small">(no notes)</span>`}</div>
   </section>
@@ -189,3 +190,5 @@ function wireOpenFile(app) {
     }
   };
 }
+
+function wordCount(text) { return (String(text || "").trim().match(/\S+/g) || []).length; }

@@ -1,6 +1,6 @@
 # Audition
 
-A short, standardized pre-interview with an **on-device gaze check**. The company sets the questions and a small coding task, the candidate takes it in the browser (laptop or iPhone), and the reviewer gets one report: answers, code, a gaze timeline, look-aways with timestamps and integrity flags. Signals for a person to review, never an automatic decision.
+A short, standardized pre-interview with an **on-device gaze check**. The company sets the questions and a small coding task, the candidate takes it in the browser (laptop or iPhone), and the reviewer gets one report: answers, code, how quickly the candidate started, a gaze timeline, look-aways with timestamps and integrity flags. Signals for a person to review, never an automatic decision.
 
 **Live:** https://jonasjuchelka.com/audition/
 

@@ -18,7 +18,7 @@ export function renderRoom(app) {
     useStub: params.engine === "stub", engine: null, monitor: null, stream: null, gaze: false,
     phase: "consent", t0: null, phaseStart: null, technicalAt: null, calibrated: false, box: DEFAULT_BOX,
     answers: cfg.behavioral.map(() => ""), code: cfg.starter, notes: "", integrity: [],
-    hiddenAt: null, blurAt: null, timer: null, dead: false, lastCount: 0, lastKeyAt: -1e9,
+    hiddenAt: null, blurAt: null, timer: null, dead: false, lastCount: 0, lastKeyAt: -1e9, firstInput: {},
   };
   const rel = () => (S.t0 === null ? 0 : performance.now() - S.t0);
 
@@ -282,6 +282,7 @@ export function renderRoom(app) {
     stageBehavioral();
     stage.addEventListener("paste", onPaste);
     stage.addEventListener("keydown", onKey);
+    stage.addEventListener("input", onInput);
     document.addEventListener("visibilitychange", onVisibility);
     window.addEventListener("blur", onBlur);
     window.addEventListener("focus", onFocus);
@@ -319,6 +320,13 @@ export function renderRoom(app) {
   }
 
   function onKey() { S.lastKeyAt = performance.now(); }
+  // How quickly the candidate starts: first edit per field, measured from the start of its part.
+  function onInput(e) {
+    const field = e.target?.dataset?.field;
+    if (!field || S.firstInput[field] !== undefined) return;
+    const partStart = S.phase === "technical" ? S.technicalAt ?? 0 : 0;
+    S.firstInput[field] = Math.round(rel() - partStart);
+  }
   function onPaste(e) {
     const text = e.clipboardData?.getData("text") ?? "";
     if (text.length >= PASTE_FLAG_CHARS) {
@@ -345,6 +353,7 @@ export function renderRoom(app) {
     clearInterval(S.timer); S.timer = null;
     stage.removeEventListener("paste", onPaste);
     stage.removeEventListener("keydown", onKey);
+    stage.removeEventListener("input", onInput);
     document.removeEventListener("visibilitychange", onVisibility);
     window.removeEventListener("blur", onBlur);
     window.removeEventListener("focus", onFocus);
@@ -369,8 +378,9 @@ export function renderRoom(app) {
       calibration: S.gaze ? (S.calibrated ? { ...S.box } : { default: true, ...DEFAULT_BOX }) : null,
       phases: { technical_start_ms: Math.round(S.technicalAt ?? end), end_ms: end },
       durations_ms: DUR, submitted_by: reason, test_mode: fast,
-      answers: cfg.behavioral.map((q, i) => ({ question: q, answer: S.answers[i] || "" })),
+      answers: cfg.behavioral.map((q, i) => ({ question: q, answer: S.answers[i] || "", first_input_ms: S.firstInput[`answer ${i + 1}`] ?? null })),
       task: cfg.task, code: S.code, notes: S.notes,
+      code_first_edit_ms: S.firstInput["code editor"] ?? null, code_changed: S.code !== cfg.starter,
       gaze_available: S.gaze && samples.length > 0 && summary.on_screen_pct !== null,
       samples, summary,
       gaze_flags: S.gaze && samples.length ? reviewFlags(summary) : [{ level: "info", text: "Gaze check unavailable: the camera was not used." }],

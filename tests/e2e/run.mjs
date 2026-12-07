@@ -209,6 +209,7 @@ async function happyPath(profile) {
     run.ok("11 integrity: large paste", R.integrity.includes("Large paste") && R.integrity.includes("120 characters"));
     run.ok("11 integrity: left the page", R.integrity.includes("Left the page"));
     run.ok("11 answers and code shown", R.text.includes("I cut scope to the core flow") && R.text.includes("key=counts.get"));
+    run.ok("11 response time shown (first keystroke)", /Started typing after \d+\.\d s · \d+ words/.test(R.text) && /First edit after \d+\.\d s into the coding task/.test(R.text));
     run.ok("11 note: signals for a human reviewer, not a decision", R.text.includes("signals for a human reviewer, not a decision"));
     run.ok("11 simulated data is labelled", R.text.includes("Simulated camera: scripted gaze data"));
     await uiRules(run, page, "report");
