@@ -24,7 +24,9 @@ async function run(name, ctxOpts) {
   await page.waitForTimeout(1500);
   await page.screenshot({ path: path.join(OUT, `${name}-calibration.png`) });
   await page.getByRole("button", { name: "Begin audition" }).click({ timeout: 20000 });
+  await page.waitForTimeout(3800);
   await page.locator("#ans-0").fill("We had two weeks to launch the payments page. I cut the saved-cards feature, shipped the core checkout, and added saved cards in the next sprint.");
+  await page.waitForTimeout(2600);
   await page.locator("#ans-1").fill("A teammate wanted to rewrite the API in GraphQL. We compared both on one endpoint, measured, and kept REST for now.");
   await page.waitForFunction(() => document.querySelector("#chipText").textContent === "Looking away (left)", null, { timeout: 30000 });
   await page.waitForTimeout(900);
@@ -32,6 +34,7 @@ async function run(name, ctxOpts) {
   await page.screenshot({ path: path.join(OUT, `${name}-room.png`) });
   await page.waitForTimeout(4000);
   await page.getByRole("button", { name: "Continue to coding task" }).click();
+  await page.waitForTimeout(5200);
   await page.locator("#code").fill("def top_k_frequent(nums, k):\n    counts = {}\n    for n in nums:\n        counts[n] = counts.get(n, 0) + 1\n    # Sort by frequency, most frequent first\n    return sorted(counts, key=counts.get, reverse=True)[:k]\n");
   await page.evaluate(() => {
     const dt = new DataTransfer(); dt.setData("text/plain", "return [n for n, _ in collections.Counter(nums).most_common(k)]  # pasted solution");
