@@ -1,9 +1,9 @@
 // Offline support for demos on bad Wi-Fi.
 // App files: network first (always fresh when online), cache as fallback.
 // vendor/ (model + WebAssembly, versioned): cache first, stored on first use.
-const CACHE = "audition-v1";
+const CACHE = "audition-v2";
 const CORE = [
-  "./", "index.html", "assets/app.css", "assets/favicon.svg",
+  "./", "index.html", "assets/app.css", "assets/favicon.svg", "assets/qr.svg",
   "js/main.js", "js/ui.js", "js/store.js",
   "js/views/home.js", "js/views/setup.js", "js/views/room.js", "js/views/report.js",
   "js/gaze/logic.js", "js/gaze/engines.js", "js/gaze/monitor.js", "js/gaze/synthetic.js", "js/gaze/mesh.js",
