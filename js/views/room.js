@@ -245,10 +245,12 @@ export function renderRoom(app) {
       dot.classList.remove("collect");
       await sleep(CAL.settle);
       dot.classList.add("collect");
-      S.monitor.collect = [];
+      if (!S.monitor) break;
+      const bucket = [];
+      S.monitor.collect = bucket;
       await sleep(CAL.collect);
-      points.push(...S.monitor.collect.filter(Boolean));
-      S.monitor.collect = null;
+      points.push(...bucket.filter(Boolean));
+      if (S.monitor) S.monitor.collect = null;
     }
     S.engine?.setTarget?.(null);
     layer.remove();
