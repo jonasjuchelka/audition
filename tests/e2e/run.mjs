@@ -291,6 +291,33 @@ async function noCamera() {
     await page.getByRole("heading", { name: "Camera ready" }).waitFor({ timeout: 10000 });
     run.ok("demo mode starts after camera error", (await page.locator("#srcText").innerText()) === "Simulated camera");
     await context.close();
+
+    // Browser storage blocked (strict privacy settings): the audition still works in this tab.
+    const ctx2 = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    const p2 = await ctx2.newPage();
+    const errs = [];
+    p2.on("pageerror", e => errs.push(e.message));
+    await p2.addInitScript(() => {
+      const deny = () => { throw new DOMException("blocked", "SecurityError"); };
+      Storage.prototype.getItem = deny; Storage.prototype.setItem = deny; Storage.prototype.removeItem = deny;
+      if (navigator.mediaDevices) navigator.mediaDevices.getUserMedia = () => Promise.reject(Object.assign(new Error("x"), { name: "NotAllowedError" }));
+    });
+    await p2.goto(url({ fast: "1" }, "#/setup"));
+    await p2.fill("input[name=company]", "No Storage Inc");
+    await p2.getByRole("button", { name: "Save audition" }).click();
+    await p2.locator("#summary").waitFor({ state: "visible" });
+    await p2.locator(".nav a", { hasText: "Candidate room" }).click();
+    run.ok("storage blocked: setup kept for this tab", (await p2.locator("#stage h2").innerText()).includes("No Storage Inc"));
+    await p2.locator("#consent").check();
+    await p2.locator("#startBtn").click();
+    await p2.getByRole("button", { name: "Continue without gaze check" }).click();
+    await p2.locator("#ans-0").fill("Storage test");
+    await p2.getByRole("button", { name: "Continue to coding task" }).click();
+    await p2.getByRole("button", { name: "Submit audition" }).click();
+    await p2.waitForFunction(() => location.hash === "#/report");
+    run.ok("storage blocked: report renders", (await p2.locator("main").innerText()).includes("Storage test"));
+    run.ok("storage blocked: no page errors", errs.length === 0, errs.join(" | "));
+    await ctx2.close();
   } catch (error) {
     run.ok("run completed without exceptions", false, error.message.split("\n")[0]);
   } finally {
