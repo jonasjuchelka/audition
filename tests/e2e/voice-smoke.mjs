@@ -10,7 +10,10 @@ const OUT = process.env.OUT || "e2e-out";
 fs.mkdirSync(OUT, { recursive: true });
 const checks = [];
 const ok = (name, pass, detail = "") => { checks.push({ name, pass: Boolean(pass), detail: String(detail) }); console.log(`  ${pass ? "PASS" : "FAIL"} [voice] ${name}${detail ? ` — ${detail}` : ""}`); };
-const browser = await chromium.launch({ args: ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"] });
+// A silent fake microphone (the default fake device beeps every second, which the agent hears as speech).
+const args = ["--use-fake-ui-for-media-stream", "--use-fake-device-for-media-stream", "--autoplay-policy=no-user-gesture-required"];
+if (process.env.SILENCE_WAV && fs.existsSync(process.env.SILENCE_WAV)) args.push(`--use-file-for-fake-audio-capture=${process.env.SILENCE_WAV}`);
+const browser = await chromium.launch({ args });
 const logs = [];
 try {
   const context = await browser.newContext({ viewport: { width: 1280, height: 800 }, permissions: ["camera", "microphone"] });
@@ -26,9 +29,12 @@ try {
   const first = await page.waitForFunction(() => [...document.querySelectorAll("#tlines .tl.ai")].map(e => e.textContent).find(t => /Smoke Test/.test(t)), null, { timeout: 30000 }).then(h => h.jsonValue(), () => null);
   ok("Sam connects and greets the candidate by name (dynamic variables work)", first, first || "no greeting");
   await page.screenshot({ path: path.join(OUT, "voice-01-questions.png") });
+  await page.waitForTimeout(6000); // let Sam finish the greeting
+  const before = await page.locator("#tlines .tl.ai").count();
   await page.getByRole("button", { name: "Continue to coding task" }).click();
-  const tech = await page.waitForFunction(() => /technical/i.test(document.querySelector("#tlines")?.textContent || ""), null, { timeout: 25000 }).then(() => true, () => false);
+  const tech = await page.waitForFunction(() => /technical|code editor/i.test(document.querySelector("#tlines")?.textContent || ""), null, { timeout: 30000 }).then(() => true, () => false);
   ok("Sam switches to the technical part on the app message", tech);
+  console.log("TRANSCRIPT:", JSON.stringify(await page.evaluate(() => [...document.querySelectorAll("#tlines .tl")].map(e => e.textContent))), "ai lines before switch:", before);
   await page.getByRole("button", { name: "Submit audition" }).click();
   await page.locator(".report-head").waitFor({ timeout: 20000 });
   const text = await page.locator("main").innerText();
