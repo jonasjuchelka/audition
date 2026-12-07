@@ -1,5 +1,7 @@
 # Demo script (about 4 minutes)
 
+The candidate room now has **Sam, the AI interviewer (ElevenLabs voice)** and **screen + voice recording** (on computers).
+
 Live site: **https://jonasjuchelka.com/audition/**
 
 ## Before you go on stage (5 minutes)

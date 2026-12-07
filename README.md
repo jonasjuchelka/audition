@@ -29,6 +29,12 @@ On the *Camera ready* screen a **Quick check** ticks when your face is found and
 
 Everything is stored in the browser (localStorage). There is no server and no upload. A candidate can send the report file (*Download data*), and a reviewer opens it with *Open a report file*. After one visit with the camera started, the site also works offline (service worker, [`sw.js`](sw.js)); `?nosw=1` turns that off.
 
+## Voice interviewer and screen recording
+
+- **Sam**, an AI interviewer on [ElevenLabs Agents](https://elevenlabs.io/docs/eleven-agents/overview), asks the behavioral questions out loud and switches to the coding task when the app says so. The page connects with the public agent ID (no API key in the page); the ElevenLabs Agents browser SDK is self-hosted in `vendor/elevenlabs/`. Questions, role, company and the candidate's name are passed as dynamic variables.
+- On computers the candidate shares the **entire screen**; screen video and microphone are recorded with `MediaRecorder` and kept in the browser (IndexedDB). The report plays the recording and every transcript line and event jumps to its moment. iPhones cannot share the screen, so there the audition runs with camera and voice only.
+- `?voice=stub` / `?screen=stub` replace both with scripted stand-ins (tests, demos); `?voice=off` / `?screen=off` turn them off.
+
 ## How the gaze check works
 
 ```mermaid
