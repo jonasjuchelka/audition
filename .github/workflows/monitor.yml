@@ -2,7 +2,7 @@ name: Live monitor
 # L5: every 30 minutes, check the deployed site, its model files and a full click-through on the live URL.
 on:
   schedule:
-    - cron: "*/30 * * * *"
+    - cron: "17,47 * * * *"  # odd minutes: GitHub often delays or drops runs at :00 and :30
   workflow_dispatch:
 env:
   SITE: https://jonasjuchelka.com/audition/
