@@ -365,7 +365,7 @@ export function renderRoom(app) {
       version: 1,
       created_at: new Date().toISOString(),
       company: cfg.company, role: cfg.role,
-      engine: S.gaze && S.engine ? { name: S.engine.name, source: S.engine.source } : null,
+      engine: S.gaze && S.engine ? { name: S.engine.name, source: S.engine.source, delegate: S.engine.delegate || null } : null,
       calibration: S.gaze ? (S.calibrated ? { ...S.box } : { default: true, ...DEFAULT_BOX }) : null,
       phases: { technical_start_ms: Math.round(S.technicalAt ?? end), end_ms: end },
       durations_ms: DUR, submitted_by: reason, test_mode: fast,

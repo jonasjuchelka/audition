@@ -1,6 +1,6 @@
 // Reviewer report: summary tiles, gaze timeline, events, flags, answers and code.
 import { store } from "../store.js";
-import { esc, stamp, secs } from "../ui.js";
+import { esc, stamp, secs, flash } from "../ui.js";
 import { segment } from "../gaze/logic.js";
 import { LABEL_TEXT } from "../gaze/monitor.js";
 
@@ -12,7 +12,8 @@ export function renderReport(app) {
   if (!r) {
     app.innerHTML = `<div class="card empty"><h1>No report yet</h1>
       <p class="lede" style="margin:0 auto 12px">A report appears here after a candidate submits an audition in this browser.</p>
-      <div class="cta" style="justify-content:center"><a class="btn primary" href="#/room">Open the candidate room</a><a class="btn ghost" href="#/setup">Set up an audition</a></div></div>`;
+      <div class="cta" style="justify-content:center"><a class="btn primary" href="#/room">Open the candidate room</a><a class="btn ghost" href="#/setup">Set up an audition</a>${openFileButton()}</div></div>`;
+    wireOpenFile(app);
     return;
   }
   const s = r.summary || {};
@@ -41,7 +42,7 @@ export function renderReport(app) {
       <p class="small" style="margin:0">${created.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · duration ${stamp(total)} · submitted ${r.submitted_by === "time" ? "when time ran out" : "by the candidate"}</p>
     </div>
     <div class="badges">
-      ${r.engine ? `<span class="badge${sim ? " sim" : ""}">${sim ? "Simulated camera: scripted gaze data" : `Face Landmarker · ${esc(r.engine.source)}`}</span>` : `<span class="badge">No camera</span>`}
+      ${r.engine ? `<span class="badge${sim ? " sim" : ""}">${sim ? "Simulated camera: scripted gaze data" : `Face Landmarker · ${esc(r.engine.source)}${r.engine.delegate ? ` · ${esc(r.engine.delegate)}` : ""}`}</span>` : `<span class="badge">No camera</span>`}
       ${r.calibration ? `<span class="badge">${r.calibration.default ? "Default screen box" : "5-point calibration"}</span>` : ""}
       ${r.test_mode ? `<span class="badge sim">Test mode</span>` : ""}
     </div>
@@ -101,6 +102,7 @@ export function renderReport(app) {
     <button class="btn secondary" id="dlBtn">Download data (JSON)</button>
     <button class="btn ghost" id="printBtn">Print</button>
     <a class="btn primary" href="#/room">Run another audition</a>
+    ${openFileButton()}
   </div>`;
 
   app.querySelector("#dlBtn").onclick = () => {
@@ -113,6 +115,7 @@ export function renderReport(app) {
   };
   app.querySelector("#printBtn").onclick = () => window.print();
   if (r.gaze_available) wireTooltip(app.querySelector("#timeline"), r, total);
+  wireOpenFile(app);
 }
 
 function integrityText(i) {
@@ -163,4 +166,26 @@ function wireTooltip(box, r, total) {
   svg.addEventListener("pointermove", show);
   svg.addEventListener("pointerdown", show);
   svg.addEventListener("pointerleave", () => { tip.hidden = true; });
+}
+
+// A reviewer can open a report file (the JSON from "Download data") that a candidate sent.
+function openFileButton() {
+  return `<label class="btn ghost" style="margin:0">Open a report file<input type="file" id="openFile" accept="application/json,.json" hidden></label>`;
+}
+function wireOpenFile(app) {
+  const input = app.querySelector("#openFile");
+  if (!input) return;
+  input.onchange = async () => {
+    const file = input.files?.[0];
+    if (!file) return;
+    try {
+      const r = JSON.parse(await file.text());
+      if (!r || r.version !== 1 || !Array.isArray(r.answers)) throw new Error("not an Audition report");
+      store.saveResult(r);
+      renderReport(app);
+      flash("Report opened.");
+    } catch (error) {
+      flash(`Could not open that file (${error.message}).`);
+    }
+  };
 }

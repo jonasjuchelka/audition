@@ -25,7 +25,7 @@ A short, standardized pre-interview with an **on-device gaze check**. The compan
 | [`?fast=1#/room`](https://jonasjuchelka.com/audition/?fast=1#/room) | Test mode: 18 s questions, 16 s coding task |
 | [`#/report`](https://jonasjuchelka.com/audition/#/report) | Report of the last audition in this browser |
 
-Everything is stored in the browser (localStorage). There is no server and no upload. After one visit with the camera started, the site also works offline (service worker, [`sw.js`](sw.js)); `?nosw=1` turns that off.
+Everything is stored in the browser (localStorage). There is no server and no upload. A candidate can send the report file (*Download data*), and a reviewer opens it with *Open a report file*. After one visit with the camera started, the site also works offline (service worker, [`sw.js`](sw.js)); `?nosw=1` turns that off.
 
 ## How the gaze check works
 

@@ -227,6 +227,21 @@ async function happyPath(profile) {
     const R2 = await report();
     run.ok("12 report survives reload", R2.on === R.on && R2.n === R.n && R2.events.length === R.events.length);
 
+    // 13 Reviewer flow: download the data, clear the browser, open the file again (desktop only)
+    if (profile === "desktop") {
+      const [dl] = await Promise.all([page.waitForEvent("download"), page.locator("#dlBtn").click()]);
+      const file = path.join(OUT, "report.json");
+      await dl.saveAs(file);
+      const j = JSON.parse(fs.readFileSync(file, "utf8"));
+      run.ok("13 downloaded JSON has samples and the summary", j.samples.length > 50 && j.summary.look_away_count === R.n, `${j.samples.length} samples`);
+      await page.evaluate(() => localStorage.clear());
+      await page.reload();
+      await page.getByRole("heading", { name: "No report yet" }).waitFor();
+      await page.setInputFiles("#openFile", file);
+      await page.locator('[data-k="on_screen"]').waitFor();
+      run.ok("13 report file opens on another browser", (await page.locator('[data-k="on_screen"]').innerText()) === R.on);
+    }
+
     const real = errors.filter(e => !/favicon/.test(e));
     run.ok("no console errors", real.length === 0, real.join(" | "));
     await context.close();

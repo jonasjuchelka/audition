@@ -28,6 +28,7 @@ All tests run on **GitHub Actions** (on every push and every 30 minutes against 
 10. **Submit** (button or timer) opens the report.
 11. **Report** shows: share of time on screen, number of look-aways with direction, longest look-away, face-visible share, a gaze timeline with coloured segments and the phase boundary, the look-away list with timestamps, integrity flags, answers and code, and the note "signals for human review, not a decision".
 12. **Reload** of the report keeps all data (browser storage).
+13. **Reviewer file** (desktop): *Download data* gives a JSON with samples and summary; after clearing the browser, *Open a report file* shows the same report.
 
 ## UI rules checked on every page
 
