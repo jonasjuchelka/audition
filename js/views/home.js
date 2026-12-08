@@ -1,50 +1,71 @@
+import { STATE, INK, FILL } from "../brand.js";
+
+// Example take for the hero: 2:00 audition, coding task from 1:00, two look-aways and one short face loss.
+function exampleTimeline() {
+  const seg = (x, w, fill) => `<rect x="${x}" y="16" width="${w}" height="34" fill="${fill}"/>`;
+  return `<svg viewBox="0 0 300 58" width="100%" height="58" preserveAspectRatio="none" role="img" aria-label="Example timeline: mostly on screen, two short look-aways and one moment without a face">
+    <rect x="0" y="16" width="300" height="34" fill="${FILL}"/>
+    ${seg(0, 300, STATE.screen)}${seg(58, 14, STATE.left)}${seg(190, 10, STATE.right)}${seg(246, 6, STATE.no_face)}
+    <line x1="150" y1="8" x2="150" y2="58" stroke="${INK}" stroke-width="2" vector-effect="non-scaling-stroke"/>
+  </svg>`;
+}
+
 export function renderHome(app) {
   app.innerHTML = `
   <section class="hero">
-    <div>
-      <p class="eyebrow">AI pre-interview · on-device gaze check</p>
-      <h1>Hear every candidate. Review signals, not hunches.</h1>
-      <p class="lede">Audition runs a short, standardized pre-interview: Sam, an AI interviewer, asks behavioral questions out loud, then the candidate solves a small coding task.
-      Screen and voice are recorded, and a face model in the browser estimates where the candidate is looking.
-      The reviewer gets one report: transcript, screen recording, code and a gaze timeline.</p>
+    <div class="hero-copy">
+      <h1>The same first interview for every candidate.</h1>
+      <p class="lede">Sam, an AI interviewer, asks your behavioral questions out loud. Then the candidate fixes a small piece of code.
+      Screen and voice are recorded, and a face model in the browser notes where the candidate looks.
+      You get one report to review.</p>
       <div class="cta">
         <a class="btn primary" href="#/setup">Set up an audition</a>
         <a class="btn secondary" href="#/room">Try the candidate room</a>
       </div>
       <p class="small">No camera at hand? <a href="?engine=stub#/room">Open the room with a simulated camera</a>.</p>
     </div>
-    <div class="card hero-visual" aria-label="Illustration of a gaze timeline">
-      <p class="small" style="margin-bottom:6px">Illustration · what the reviewer sees</p>
-      <div class="tiles" style="margin:0 0 12px;grid-template-columns:1fr 1fr">
-        <div class="tile"><div class="v">91%</div><div class="k">On screen</div></div>
-        <div class="tile"><div class="v">2</div><div class="k">Look-aways</div></div>
+
+    <figure class="take-demo" aria-label="Example report">
+      <dl class="slate-fields mini">
+        <div><dt>Candidate</dt><dd>Alex Rivera</dd></div>
+        <div><dt>Role</dt><dd>Senior Software Engineer</dd></div>
+        <div><dt>Duration</dt><dd class="tc">2:00</dd></div>
+      </dl>
+      <div class="figures mini">
+        <div class="fig"><div class="v">91%</div><div class="k">On screen</div></div>
+        <div class="fig"><div class="v">2</div><div class="k">Look-aways</div></div>
       </div>
-      <svg viewBox="0 0 300 26" width="100%" height="26" preserveAspectRatio="none" role="img" aria-label="Example timeline: mostly on screen, two short look-aways">
-        <rect x="0" y="3" width="300" height="20" rx="4" fill="#10b981"/>
-        <rect x="58" y="3" width="14" height="20" fill="#f59e0b"/>
-        <rect x="190" y="3" width="10" height="20" fill="#f59e0b"/>
-        <rect x="246" y="3" width="6" height="20" fill="#94a3b8"/>
-        <line x1="120" y1="0" x2="120" y2="26" stroke="#0f1f33" stroke-width="2"/>
-      </svg>
-      <div class="legend" style="margin-top:8px"><span><i style="background:#10b981"></i>On screen</span><span><i style="background:#f59e0b"></i>Looking away</span><span><i style="background:#94a3b8"></i>Face not visible</span></div>
+      <div class="demo-tl">
+        <span class="tl-phase" style="left:50%">Coding task starts</span>
+        ${exampleTimeline()}
+        <div class="tl-axis"><span>0:00</span><span>1:00</span><span>2:00</span></div>
+      </div>
+      <div class="tscript demo-script">
+        <p class="tl ai"><span class="tc"><span class="seek-off">0:04</span></span><span class="tx"><b>Sam</b> Tell me about a time you changed a decision after new information came in.</span></p>
+        <p class="tl user"><span class="tc"><span class="seek-off">0:11</span></span><span class="tx"><b>Candidate</b> Last spring we had picked a queue for the billing jobs, and then the load tests came back…</span></p>
+      </div>
+      <figcaption class="small">Example of what the reviewer gets after one audition.</figcaption>
       <div class="qr-row">
-        <img src="assets/qr.svg" alt="QR code linking to jonasjuchelka.com/audition" width="96" height="96" onerror="this.parentElement.remove()">
-        <p class="small" style="margin:0"><b style="color:var(--ink)">Try it on your phone.</b><br>Scan to open the candidate room on an iPhone or Android. The gaze check runs in the phone's browser.</p>
+        <img src="assets/qr.svg" alt="QR code linking to jonasjuchelka.com/audition" width="88" height="88" onerror="this.parentElement.remove()">
+        <p class="small"><b>Try it on your phone.</b> Scan to open the candidate room on an iPhone or Android. The gaze check runs in the phone's browser.</p>
       </div>
-    </div>
+    </figure>
   </section>
 
-  <section class="steps" aria-label="How it works">
-    <div class="card"><div class="step-n">1</div><h3>Company sets the audition</h3>
-      <p class="small">Role, behavioral questions, a small coding task and time limits. Every candidate gets the same.</p></div>
-    <div class="card"><div class="step-n">2</div><h3>Candidate takes it anywhere</h3>
-      <p class="small">On a laptop or an iPhone: Sam, an AI interviewer, asks the questions out loud, then a small coding task. Screen and voice are recorded; the gaze model runs on the device.</p></div>
-    <div class="card"><div class="step-n">3</div><h3>Reviewer reads one report</h3>
-      <p class="small">Answers, code, time on screen, look-aways with timestamps and integrity flags. A person decides.</p></div>
+  <section class="how" aria-labelledby="howTitle">
+    <h2 id="howTitle">How it works</h2>
+    <ol class="sequence">
+      <li><h3>Set the audition</h3>
+        <p>Role, behavioral questions, a small coding task and time limits. Every candidate gets the same.</p></li>
+      <li><h3>The candidate takes it</h3>
+        <p>On a laptop or a phone. Sam asks the questions, then the coding task starts. The gaze model runs on the device.</p></li>
+      <li><h3>A person reviews the report</h3>
+        <p>Transcript, screen recording, code, time on screen and look-aways with timestamps. The reviewer decides.</p></li>
+    </ol>
   </section>
 
-  <section class="cols">
-    <div class="card">
+  <section class="cols facts">
+    <div>
       <h2>What the gaze check measures</h2>
       <ul class="clean">
         <li>Google's MediaPipe Face Landmarker finds 478 points on the face, including both irises, about 10 times a second.</li>
@@ -54,7 +75,7 @@ export function renderHome(app) {
         <li>Looking down while typing is a glance at the keyboard and is not counted.</li>
       </ul>
     </div>
-    <div class="card">
+    <div>
       <h2>What it does not do</h2>
       <ul class="clean">
         <li>Camera and screen recordings stay on the device; only the gaze labels and the transcript go into the report. The voice conversation itself runs through ElevenLabs.</li>

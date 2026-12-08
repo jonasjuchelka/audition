@@ -3,19 +3,20 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#0f1f33">
+  <meta name="theme-color" content="#ffffff">
   <title>Audition</title>
   <meta name="description" content="Audition: a short, standardized AI pre-interview with an on-device gaze check and an evidence report for a human reviewer.">
   <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="preload" href="assets/fonts/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/app.css">
 </head>
 <body>
   <header class="topbar">
     <a class="brand" href="#/" aria-label="Audition home">
-      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="8" fill="#13314f"/><path d="M7 17h2M11 13v8M15 10v14M19 13v8" stroke="#5eead4" stroke-width="2.2" stroke-linecap="round"/><path d="m21 17 2.5 2.5L27 14" stroke="#5eead4" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span>Audition<small>Fair skill signals</small></span>
+      <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true"><rect width="32" height="32" rx="2" fill="#0047bb"/><path d="M5 22h10M18 22h9" stroke="#fff" stroke-width="5"/><circle cx="23" cy="9.5" r="4" fill="#fff"/><circle cx="23" cy="9.5" r="2.6" fill="#e4002b"/></svg>
+      <span class="wordmark">audition</span>
     </a>
-    <nav class="nav">
+    <nav class="nav" aria-label="Main">
       <a href="#/setup">Company</a>
       <a href="#/room">Candidate room</a>
       <a href="#/report">Report</a>
@@ -23,7 +24,7 @@
   </header>
   <main id="app" tabindex="-1"></main>
   <footer class="foot">
-    <span>Audition demo · gaze check runs on your device, nothing is uploaded.</span>
+    <span>The gaze check runs on your device. Camera video is never uploaded.</span>
     <a href="https://github.com/jonasjuchelka/audition">Source on GitHub</a>
   </footer>
   <script type="module" src="js/main.js"></script>

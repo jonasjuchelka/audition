@@ -62,9 +62,9 @@ function stubCapture() {
   const g = c.getContext("2d"); const t0 = performance.now();
   const paint = () => {
     const s = ((performance.now() - t0) / 1000).toFixed(1);
-    g.fillStyle = "#0f1f33"; g.fillRect(0, 0, 1280, 720);
-    g.fillStyle = "#5eead4"; g.font = "bold 48px sans-serif"; g.fillText("Simulated screen", 60, 120);
-    g.fillStyle = "#e2e8f0"; g.font = "32px monospace"; g.fillText(`t = ${s} s`, 60, 200);
+    g.fillStyle = "#000000"; g.fillRect(0, 0, 1280, 720);
+    g.fillStyle = "#7fa7ff"; g.font = "800 48px Archivo, sans-serif"; g.fillText("Simulated screen", 60, 120);
+    g.fillStyle = "#f1f2f5"; g.font = "32px 'IBM Plex Mono', monospace"; g.fillText(`t = ${s} s`, 60, 200);
   };
   paint();
   const timer = setInterval(paint, 200);

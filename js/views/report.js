@@ -4,14 +4,16 @@ import { esc, stamp, secs, flash } from "../ui.js";
 import { segment } from "../gaze/logic.js";
 import { LABEL_TEXT } from "../gaze/monitor.js";
 import { loadRecording } from "../media-store.js";
+import { STATE, INK, FILL as TRACK } from "../brand.js";
 
-const FILL = { screen: "#10b981", left: "#f59e0b", right: "#f59e0b", up: "#f59e0b", down: "#f59e0b", no_face: "#94a3b8" };
+const FILL = STATE;
+const LEVEL = { review: "Review", info: "Info", ok: "OK" };
 const DIR = { left: "left", right: "right", up: "up", down: "down" };
 
 export function renderReport(app) {
   const r = store.result();
   if (!r) {
-    app.innerHTML = `<div class="card empty"><h1>No report yet</h1>
+    app.innerHTML = `<div class="panel empty"><h1>No report yet</h1>
       <p class="lede" style="margin:0 auto 12px">A report appears here after a candidate submits an audition in this browser.</p>
       <div class="cta" style="justify-content:center"><a class="btn primary" href="#/room">Open the candidate room</a><a class="btn ghost" href="#/setup">Set up an audition</a>${openFileButton()}</div></div>`;
     wireOpenFile(app);
@@ -35,71 +37,84 @@ export function renderReport(app) {
     ...(r.integrity || []).map(i => ({ t: i.t, dur: i.duration_ms ?? null, what: integrityText(i).short, kind: "integrity" })),
   ].sort((a, b) => a.t - b.t);
 
+  const cameraText = r.engine
+    ? (sim ? "Simulated camera: scripted gaze data" : `Face Landmarker (${esc(r.engine.source)}${r.engine.delegate ? `, ${esc(r.engine.delegate)}` : ""})`)
+    : "No camera";
+  const calText = r.calibration ? (r.calibration.default ? "Default screen box" : "5-point calibration") : "Not used";
+
   app.innerHTML = `
-  <div class="report-head">
-    <div>
-      <p class="eyebrow" style="margin-bottom:4px">Audition report</p>
-      <h1 style="margin-bottom:4px">${esc(r.role)} · ${esc(r.company)}</h1>
-      <p class="small" style="margin:0">${created.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })} · duration ${stamp(total)} · submitted ${r.submitted_by === "time" ? "when time ran out" : "by the candidate"}</p>
+  <header class="report-head slate">
+    <div class="slate-title">
+      <h1>${esc(r.role)}</h1>
+      <p class="slate-co">${esc(r.company)}</p>
     </div>
-    <div class="badges">
-      ${r.engine ? `<span class="badge${sim ? " sim" : ""}">${sim ? "Simulated camera: scripted gaze data" : `Face Landmarker · ${esc(r.engine.source)}${r.engine.delegate ? ` · ${esc(r.engine.delegate)}` : ""}`}</span>` : `<span class="badge">No camera</span>`}
-      ${r.calibration ? `<span class="badge">${r.calibration.default ? "Default screen box" : "5-point calibration"}</span>` : ""}
-      ${r.test_mode ? `<span class="badge sim">Test mode</span>` : ""}
-    </div>
-  </div>
+    <dl class="slate-fields">
+      <div><dt>Candidate</dt><dd>${r.candidate_name ? esc(r.candidate_name) : `<span class="muted">Not given</span>`}</dd></div>
+      <div><dt>Date</dt><dd>${created.toLocaleString([], { dateStyle: "medium", timeStyle: "short" })}</dd></div>
+      <div><dt>Duration</dt><dd class="tc">${stamp(total)}</dd></div>
+      <div><dt>Submitted</dt><dd>${r.submitted_by === "time" ? "When time ran out" : "By the candidate"}</dd></div>
+      <div><dt>Camera</dt><dd>${cameraText}</dd></div>
+      <div><dt>Calibration</dt><dd>${calText}</dd></div>
+    </dl>
+  </header>
+  ${r.test_mode ? `<p class="notice warn">Test mode: this audition ran with shortened timers.</p>` : ""}
 
   <p class="notice">These are <b>signals for a human reviewer, not a decision</b>. Looking away can mean thinking, reading notes or a second monitor. Talk to the candidate before drawing conclusions.</p>
 
   ${r.gaze_available ? `
-  <div class="tiles" id="tiles">
-    <div class="tile"><div class="v" data-k="on_screen">${s.on_screen_pct ?? "–"}%</div><div class="k">On screen (while the face was visible)</div></div>
-    <div class="tile"><div class="v" data-k="look_aways">${s.look_away_count ?? 0}</div><div class="k">Look-aways of 1.5 s or longer${dirText ? ` · ${esc(dirText)}` : ""}</div></div>
-    <div class="tile"><div class="v" data-k="longest">${secs(s.longest_away_ms || 0)}</div><div class="k">Longest look-away</div></div>
-    <div class="tile"><div class="v" data-k="face_visible">${s.face_visible_pct ?? "–"}%</div><div class="k">Face visible</div></div>
+  <div class="figures" id="tiles">
+    <div class="fig"><div class="v" data-k="on_screen">${s.on_screen_pct ?? "–"}%</div><div class="k">On screen while the face was visible</div></div>
+    <div class="fig"><div class="v" data-k="look_aways">${s.look_away_count ?? 0}</div><div class="k">Look-aways of 1.5 s or longer${dirText ? ` (${esc(dirText)})` : ""}</div></div>
+    <div class="fig"><div class="v" data-k="longest">${secs(s.longest_away_ms || 0)}</div><div class="k">Longest look-away</div></div>
+    <div class="fig"><div class="v" data-k="face_visible">${s.face_visible_pct ?? "–"}%</div><div class="k">Face visible</div></div>
   </div>
 
-  <section class="card" aria-labelledby="tlTitle">
-    <h2 id="tlTitle">Gaze timeline</h2>
-    <div class="legend"><span><i style="background:${FILL.screen}"></i>On screen</span><span><i style="background:${FILL.left}"></i>Looking away</span><span><i style="background:${FILL.no_face}"></i>Face not visible</span><span><i style="background:#0f1f33;height:4px;vertical-align:3px"></i>Integrity event</span></div>
-    <div class="timeline" id="timeline" style="padding-top:22px">
+  <section class="panel take" aria-labelledby="tlTitle">
+    <div class="take-head">
+      <h2 id="tlTitle">Gaze timeline</h2>
+      <div class="legend"><span><i style="background:${FILL.screen}"></i>On screen</span><span><i style="background:${FILL.left}"></i>Looking away</span><span><i style="background:${FILL.no_face}"></i>Face not visible</span><span><i class="imark-key"></i>Integrity event</span></div>
+    </div>
+    <div class="timeline" id="timeline">
       ${timelineSvg(r, total)}
       <div class="tl-axis"><span>0:00</span><span>${stamp(total / 2)}</span><span>${stamp(total)}</span></div>
     </div>
+    <p class="small tl-hint">Point at the bar to see each stretch with its start, end and length.</p>
   </section>` : `
-  <section class="card"><h2>Gaze check</h2><p class="notice warn">Gaze check unavailable: ${esc(r.gaze_flags?.[0]?.text?.replace(/^Gaze check unavailable: /, "") || "no gaze data.")}</p></section>`}
+  <section class="panel"><h2>Gaze check</h2><p class="notice warn" style="margin:0">Gaze check unavailable: ${esc(r.gaze_flags?.[0]?.text?.replace(/^Gaze check unavailable: /, "") || "no gaze data.")}</p></section>`}
 
-  <div class="cols" style="margin-top:16px">
-    <section class="card">
+  <div class="cols">
+    <section class="panel">
       <h2>Review flags</h2>
-      <ul class="flags" id="gazeFlags">${(r.gaze_flags || []).map(f => `<li><span class="lvl ${f.level}">${f.level === "ok" ? "OK" : f.level}</span><span>${esc(f.text)}</span></li>`).join("")}</ul>
+      <ul class="flags" id="gazeFlags">${(r.gaze_flags || []).map(f => `<li><span class="lvl ${f.level}">${LEVEL[f.level] || f.level}</span><span>${esc(f.text)}</span></li>`).join("")}</ul>
     </section>
-    <section class="card">
+    <section class="panel">
       <h2>Integrity</h2>
       <ul class="flags" id="integrityFlags">${integrityFlags.length
-        ? integrityFlags.map(f => `<li><span class="lvl ${f.level}">${f.level}</span><span>${esc(f.long)}</span></li>`).join("")
+        ? integrityFlags.map(f => `<li><span class="lvl ${f.level}">${LEVEL[f.level] || f.level}</span><span>${esc(f.long)}</span></li>`).join("")
         : `<li><span class="lvl ok">OK</span><span>No large pastes, the page stayed open.</span></li>`}</ul>
     </section>
   </div>
 
+  <div class="media-pair">
   ${voiceSection(r)}
   ${recordingSection(r)}
+  </div>
 
-  <section class="card" style="margin-top:16px">
+  <section class="panel">
     <h2>Events</h2>
     ${events.length ? `<div style="overflow-x:auto"><table id="eventsTable"><thead><tr><th>Time</th><th>Event</th><th>Duration</th></tr></thead><tbody>
-      ${events.map(e => `<tr data-kind="${e.kind}"><td class="num"><button class="seek" data-t="${e.t}" title="Play the screen recording from here" hidden>${stamp(e.t)}</button><span class="seek-off">${stamp(e.t)}</span></td><td>${esc(e.what)}</td><td class="num">${e.dur == null ? "–" : secs(e.dur)}</td></tr>`).join("")}
+      ${events.map(e => `<tr data-kind="${e.kind}"><td class="num tc"><button class="seek" data-t="${e.t}" title="Play the screen recording from here" hidden>${stamp(e.t)}</button><span class="seek-off">${stamp(e.t)}</span></td><td>${esc(e.what)}</td><td class="num tc">${e.dur == null ? "–" : secs(e.dur)}</td></tr>`).join("")}
     </tbody></table></div>` : `<p class="small" style="margin:0">No look-aways, no missing face and no integrity events.</p>`}
   </section>
 
-  <section class="card" style="margin-top:16px">
+  <section class="panel">
     <h2>${r.voice?.used ? "Written notes" : "Answers"}</h2>
-    ${(r.answers || []).map((a, i) => `<p style="margin:12px 0 0"><b>${i + 1}. ${esc(a.question)}</b></p><div class="answer">${a.answer ? esc(a.answer) : `<span class="small">(no answer)</span>`}</div>${a.first_input_ms != null ? `<p class="small resp" style="margin:-8px 0 14px">Started typing after ${secs(a.first_input_ms)} · ${wordCount(a.answer)} words</p>` : ""}`).join("")}
-    <h2 style="margin-top:20px">Coding task</h2>
+    ${(r.answers || []).map((a, i) => `<p class="q"><span class="qn">${i + 1}</span>${esc(a.question)}</p><div class="answer">${a.answer ? esc(a.answer) : `<span class="small">(no answer)</span>`}</div>${a.first_input_ms != null ? `<p class="small resp" style="margin:-8px 0 14px">Started typing after ${secs(a.first_input_ms)}, ${wordCount(a.answer)} words</p>` : ""}`).join("")}
+    <h2 style="margin-top:28px">Coding task</h2>
     <p class="small">${esc(r.task)}</p>
     <pre class="codeview" id="codeOut" tabindex="0" aria-label="Submitted code">${esc(r.code)}</pre>
-    ${r.code_first_edit_ms != null ? `<p class="small resp" style="margin:6px 0 0">First edit after ${secs(r.code_first_edit_ms)} into the coding task${r.code_changed === false ? " · code unchanged" : ""}</p>` : r.code_changed === false ? `<p class="small resp" style="margin:6px 0 0">Code unchanged from the starter code</p>` : ""}
-    <p style="margin:12px 0 0"><b>Notes</b></p>
+    ${r.code_first_edit_ms != null ? `<p class="small resp" style="margin:6px 0 0">First edit after ${secs(r.code_first_edit_ms)} into the coding task${r.code_changed === false ? ", code unchanged" : ""}</p>` : r.code_changed === false ? `<p class="small resp" style="margin:6px 0 0">Code unchanged from the starter code</p>` : ""}
+    <p class="q">Notes</p>
     <div class="answer">${r.notes ? esc(r.notes) : `<span class="small">(no notes)</span>`}</div>
   </section>
 
@@ -140,16 +155,16 @@ function runsOf(r, total) {
 function timelineSvg(r, total) {
   const X = t => (t / total) * 1000;
   const runs = runsOf(r, total);
-  const segs = runs.map(run => `<rect class="seg" data-label="${run.label}" x="${X(run.start).toFixed(2)}" y="6" width="${Math.max(0.6, X(run.end) - X(run.start)).toFixed(2)}" height="30" fill="${FILL[run.label] || FILL.no_face}"/>`).join("");
-  const marks = (r.integrity || []).map(i => `<rect class="imark" x="${(X(i.t) - 1.5).toFixed(2)}" y="42" width="${Math.max(3, X(i.duration_ms || 0)).toFixed(2)}" height="8" rx="2" fill="#0f1f33"/>`).join("");
+  const segs = runs.map(run => `<rect class="seg" data-label="${run.label}" x="${X(run.start).toFixed(2)}" y="22" width="${Math.max(0.6, X(run.end) - X(run.start)).toFixed(2)}" height="44" fill="${FILL[run.label] || FILL.no_face}"/>`).join("");
+  const marks = (r.integrity || []).map(i => `<rect class="imark" x="${(X(i.t) - 1.5).toFixed(2)}" y="72" width="${Math.max(3, X(i.duration_ms || 0)).toFixed(2)}" height="8" fill="${INK}"/>`).join("");
   const ts = r.phases?.technical_start_ms;
   const phase = ts && ts < total
-    ? `<line x1="${X(ts).toFixed(2)}" x2="${X(ts).toFixed(2)}" y1="0" y2="56" stroke="#0f1f33" stroke-width="2" vector-effect="non-scaling-stroke"/>`
+    ? `<line x1="${X(ts).toFixed(2)}" x2="${X(ts).toFixed(2)}" y1="14" y2="70" stroke="${INK}" stroke-width="2" vector-effect="non-scaling-stroke"/>`
     : "";
   const label = ts && ts < total
     ? `<span class="tl-phase" style="left:${Math.min(85, Math.max(15, (ts / total) * 100)).toFixed(1)}%">Coding task starts</span>`
     : "";
-  return `${label}<svg viewBox="0 0 1000 56" preserveAspectRatio="none" role="img" aria-label="Gaze timeline over ${stamp(total)} minutes"><rect x="0" y="6" width="1000" height="30" fill="#eef1f5"/>${segs}${marks}${phase}</svg>`;
+  return `${label}<svg viewBox="0 0 1000 84" preserveAspectRatio="none" role="img" aria-label="Gaze timeline over ${stamp(total)} minutes"><rect x="0" y="22" width="1000" height="44" fill="${TRACK}"/>${segs}${marks}${phase}</svg>`;
 }
 
 function wireTooltip(box, r, total) {
@@ -165,7 +180,7 @@ function wireTooltip(box, r, total) {
     const run = runs.find(x => t >= x.start && t <= x.end);
     if (!run) { tip.hidden = true; return; }
     const near = (r.integrity || []).find(i => Math.abs(i.t - t) <= total * 0.015);
-    tip.textContent = `${stamp(run.start)}–${stamp(run.end)} · ${LABEL_TEXT[run.label] || run.label} · ${secs(run.end - run.start)}${near ? ` · ${integrityText(near).short}` : ""}`;
+    tip.textContent = `${stamp(run.start)}–${stamp(run.end)}  ${LABEL_TEXT[run.label] || run.label}, ${secs(run.end - run.start)}${near ? `. ${integrityText(near).short}` : ""}`;
     tip.style.left = `${Math.min(80, Math.max(20, frac * 100))}%`;
     tip.hidden = false;
   };
@@ -204,11 +219,11 @@ function voiceSection(r) {
   if (!r.voice && !lines.length) return "";
   const head = `<h2>Interview transcript</h2>`;
   if (!lines.length) {
-    return `<section class="card" style="margin-top:16px">${head}<p class="notice warn" style="margin:0">No voice interview${r.voice?.error ? `: ${esc(r.voice.error)}` : "."} The candidate typed the answers.</p></section>`;
+    return `<section class="panel">${head}<p class="notice warn" style="margin:0">No voice interview${r.voice?.error ? `: ${esc(r.voice.error)}` : "."} The candidate typed the answers.</p></section>`;
   }
-  return `<section class="card" style="margin-top:16px" id="transcriptSection">${head}
+  return `<section class="panel" id="transcriptSection">${head}
     <p class="small">Sam, the AI interviewer (ElevenLabs), asked the questions; the candidate answered out loud.${r.voice?.simulated ? " <b>Simulated conversation (demo mode).</b>" : ""}${r.voice?.conversation_id && !r.voice?.simulated ? ` Conversation ID ${esc(r.voice.conversation_id)}.` : ""}</p>
-    <div class="tscript">${lines.map(l => `<p class="tl ${l.source === "ai" ? "ai" : "user"}"><button class="seek" data-t="${l.t}" hidden>${stamp(l.t)}</button><span class="seek-off small">${stamp(l.t)}</span> <b>${l.source === "ai" ? "Sam" : "Candidate"}</b> ${esc(l.text)}</p>`).join("")}</div>
+    <div class="tscript" tabindex="0" aria-label="Transcript">${lines.map(l => `<p class="tl ${l.source === "ai" ? "ai" : "user"}"><span class="tc"><button class="seek" data-t="${l.t}" hidden>${stamp(l.t)}</button><span class="seek-off">${stamp(l.t)}</span></span><span class="tx"><b>${l.source === "ai" ? "Sam" : "Candidate"}</b> ${esc(l.text)}</span></p>`).join("")}</div>
   </section>`;
 }
 
@@ -216,9 +231,9 @@ function voiceSection(r) {
 function recordingSection(r) {
   const rec = r.recording;
   if (!rec) return "";
-  if (rec.none) return `<section class="card" style="margin-top:16px"><h2>Screen recording</h2><p class="small" style="margin:0">No screen recording (${esc(rec.reason)}).</p></section>`;
-  return `<section class="card" style="margin-top:16px" id="recSection"><h2>Screen recording</h2>
-    <p class="small">Entire screen${rec.has_audio ? " with the candidate's voice" : ""} · ${(rec.bytes / 1e6).toFixed(1)} MB · stored only in this browser. Click a time in the transcript or the events to jump there.</p>
+  if (rec.none) return `<section class="panel"><h2>Screen recording</h2><p class="small" style="margin:0">No screen recording (${esc(rec.reason)}).</p></section>`;
+  return `<section class="panel" id="recSection"><h2>Screen recording</h2>
+    <p class="small">Entire screen${rec.has_audio ? " with the candidate's voice" : ""}, ${(rec.bytes / 1e6).toFixed(1)} MB, stored only in this browser. Click a time in the transcript or the events to jump there.</p>
     <video id="recVideo" class="recvideo" controls playsinline preload="metadata"></video>
     <p class="small" id="recMissing" hidden>The recording is not in this browser (it stays on the device where the audition ran).</p>
     <div class="actions" style="margin-top:10px"><button class="btn secondary" id="recDl" hidden>Download recording</button></div>

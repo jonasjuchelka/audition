@@ -7,6 +7,7 @@ import { calibrate, DEFAULT_BOX, smooth, summarize, reviewFlags } from "../gaze/
 import { startVoice, APP_MESSAGES } from "../voice.js";
 import { screenSupported, startScreenCapture, startRecording, stopStreams } from "../recorder.js";
 import { saveRecording, clearRecording } from "../media-store.js";
+import { STATE, INK, INK_3, NO_FACE } from "../brand.js";
 
 const PASTE_FLAG_CHARS = 80;
 const FOCUS_FLAG_MS = 2000;
@@ -30,6 +31,9 @@ export function renderRoom(app) {
 
   app.innerHTML = `
   ${fast ? `<p class="notice warn testmode">Test mode: shortened timers.</p>` : ""}
+  <ol class="steps-ind" id="stepInd" aria-label="Audition steps">
+    ${["Consent", "Camera", "Calibrate", "Questions", "Code", "Done"].map((n, i) => `<li><span class="n">${i + 1}</span><span class="name">${n}</span></li>`).join("")}
+  </ol>
   <div class="roombar" id="roombar">
     <div class="rb-phase"><span class="rb-step" id="rbPhase">Not started</span><strong class="rb-timer" id="rbTimer">–:––</strong></div>
     <span class="rb-count" id="rbCount" hidden>Look-aways: <b id="rbCountN">0</b></span>
@@ -65,7 +69,6 @@ export function renderRoom(app) {
   function stageConsent() {
     S.phase = "consent"; app.dataset.phase = "consent";
     stage.innerHTML = `
-      <p class="qnum">Candidate room</p>
       <h2>${esc(cfg.role)} at ${esc(cfg.company)}</h2>
       <p>About ${minutes(DUR.behavioral + DUR.technical)}: ${cfg.behavioral.length} short question${cfg.behavioral.length === 1 ? "" : "s"}, then a small coding task.</p>
       <ul class="clean small" style="margin-bottom:14px">
@@ -157,7 +160,6 @@ export function renderRoom(app) {
     app.dataset.phase = "behavioral";
     const talk = S.voiceState !== "off";
     stage.innerHTML = `
-      <p class="qnum">Part 1 of 2 · Questions</p>
       <h2>Tell us how you work</h2>
       <p class="small" id="modeHint">${talk ? "Sam asks these questions out loud. <b>Answer by speaking.</b> Notes are optional." : "Answer in a few sentences. You can move on early."}</p>
       ${talk ? transcriptBox() : ""}
@@ -172,7 +174,6 @@ export function renderRoom(app) {
   function stageTechnical() {
     app.dataset.phase = "technical";
     stage.innerHTML = `
-      <p class="qnum">Part 2 of 2 · Coding task</p>
       <h2>Fix the function</h2>
       <p class="task">${esc(cfg.task)}</p>
       ${S.voiceState !== "off" ? transcriptBox() : ""}
@@ -479,7 +480,7 @@ export function renderRoom(app) {
     S.phase = "done";
     detachAudition();
     const raw = S.monitor ? S.monitor.stopRecording() : [];
-    app.dataset.phase = "starting";
+    app.dataset.phase = "finishing";
     stage.innerHTML = `<h2>Finishing</h2><p class="status-line"><span class="spinner" aria-hidden="true"></span><span>Saving your audition${S.voice ? " and saying goodbye" : ""}…</span></p>`;
     // Let Sam say goodbye (the agent ends the call itself), but never wait long.
     if (S.voice) {
@@ -504,7 +505,7 @@ export function renderRoom(app) {
     const result = {
       version: 1,
       created_at: new Date().toISOString(),
-      company: cfg.company, role: cfg.role,
+      company: cfg.company, role: cfg.role, candidate_name: S.name.trim() || null,
       engine: S.gaze && S.engine ? { name: S.engine.name, source: S.engine.source, delegate: S.engine.delegate || null } : null,
       calibration: S.gaze ? (S.calibrated ? { ...S.box } : { default: true, ...DEFAULT_BOX }) : null,
       phases: { technical_start_ms: Math.round(S.technicalAt ?? end), end_ms: end },
@@ -586,15 +587,15 @@ export function renderRoom(app) {
     // View: the screen box sits in the middle, about 45% of the map. x is flipped so "left" is drawn on the left.
     const sx = (w * 0.45) / (2 * box.hx), sy = (h * 0.45) / (2 * box.hy);
     const X = x => w / 2 - (x - box.cx) * sx, Y = y => h / 2 + (y - box.cy) * sy;
-    g.setLineDash([6, 5]); g.strokeStyle = "#64748b"; g.lineWidth = 2;
+    g.setLineDash([6, 5]); g.strokeStyle = INK; g.lineWidth = 2;
     g.strokeRect(X(box.cx + box.hx), Y(box.cy - box.hy), 2 * box.hx * sx, 2 * box.hy * sy);
     g.setLineDash([]);
-    g.fillStyle = "#64748b"; g.font = "600 15px system-ui, sans-serif"; g.textAlign = "center";
+    g.fillStyle = INK_3; g.font = "600 15px Archivo, system-ui, sans-serif"; g.textAlign = "center";
     g.fillText("screen", w / 2, Y(box.cy - box.hy) - 8);
-    if (!point) { g.fillStyle = "#94a3b8"; g.fillText("no face", w / 2, h / 2 + 5); return; }
+    if (!point) { g.fillStyle = NO_FACE; g.fillText("no face", w / 2, h / 2 + 5); return; }
     const px = Math.max(10, Math.min(w - 10, X(point.x))), py = Math.max(10, Math.min(h - 10, Y(point.y)));
     g.beginPath(); g.arc(px, py, 9, 0, Math.PI * 2);
-    g.fillStyle = label === "screen" ? "#10b981" : "#f59e0b"; g.fill();
+    g.fillStyle = STATE[label] || NO_FACE; g.fill();
     g.lineWidth = 2; g.strokeStyle = "#fff"; g.stroke();
   }
 
@@ -607,11 +608,26 @@ export function renderRoom(app) {
   $("#bigBtn").onclick = () => setBig(!app.classList.contains("bigcam"));
   try { if (localStorage.getItem("audition.bigcam") === "1") setBig(true); } catch { /* ignore */ }
 
+  // Step indicator follows app.dataset.phase, which every stage sets.
+  const STEP = { consent: 0, starting: 1, error: 1, ready: 2, behavioral: 3, technical: 4, finishing: 5 };
+  const stepItems = [...app.querySelectorAll("#stepInd li")];
+  const syncSteps = () => {
+    const at = STEP[app.dataset.phase] ?? 0;
+    stepItems.forEach((li, i) => {
+      li.classList.toggle("done", i < at);
+      if (i === at) li.setAttribute("aria-current", "step"); else li.removeAttribute("aria-current");
+    });
+  };
+  const stepObserver = new MutationObserver(syncSteps);
+  stepObserver.observe(app, { attributes: true, attributeFilter: ["data-phase"] });
+
   stageConsent();
+  syncSteps();
   drawMap(null, "no_face");
 
   return () => {
     S.dead = true;
+    stepObserver.disconnect();
     S.voice?.end();
     S.recorder?.stop();
     stopStreams(S.capture?.screen, S.capture?.mic);

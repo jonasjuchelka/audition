@@ -1,11 +1,13 @@
 // Offline support for demos on bad Wi-Fi.
 // App files: network first (always fresh when online), cache as fallback.
 // vendor/ (model + WebAssembly, versioned): cache first, stored on first use.
-const CACHE = "audition-v4";
+const CACHE = "audition-v5";
 const VENDOR_CACHE = "audition-vendor-v1"; // kept across app versions, so the model is not downloaded again
 const CORE = [
-  "./", "index.html", "assets/app.css", "assets/favicon.svg", "assets/qr.svg",
-  "js/main.js", "js/ui.js", "js/store.js", "js/voice.js", "js/recorder.js", "js/media-store.js",
+  "./", "index.html", "assets/app.css", "assets/favicon.svg", "assets/logo-mark.svg", "assets/qr.svg",
+  "assets/fonts/archivo-latin-standard-normal.woff2", "assets/fonts/archivo-latin-ext-standard-normal.woff2",
+  "assets/fonts/ibm-plex-mono-latin-400-normal.woff2", "assets/fonts/ibm-plex-mono-latin-500-normal.woff2", "assets/fonts/ibm-plex-mono-latin-600-normal.woff2",
+  "js/main.js", "js/brand.js", "js/ui.js", "js/store.js", "js/voice.js", "js/recorder.js", "js/media-store.js",
   "js/views/home.js", "js/views/setup.js", "js/views/room.js", "js/views/report.js",
   "js/gaze/logic.js", "js/gaze/engines.js", "js/gaze/monitor.js", "js/gaze/synthetic.js", "js/gaze/mesh.js",
 ];

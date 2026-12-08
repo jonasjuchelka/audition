@@ -91,11 +91,17 @@ node tests/e2e/run.mjs http://localhost:8000/ desktop iphone pixel nocamera
 
 The camera needs `https` or `localhost`.
 
+## Design
+
+The brand guide is in [docs/BRAND.md](docs/BRAND.md): logo, colors, type, components and the rules behind them.
+
 ## Layout
 
 ```
 index.html            app shell
-assets/app.css        styles (mobile first)
+assets/app.css        styles and brand tokens (mobile first)
+assets/fonts/         Archivo and IBM Plex Mono (SIL OFL), self-hosted
+js/brand.js           brand colors for canvas and SVG drawing
 js/main.js            hash router
 js/views/             home, setup, room, report
 js/gaze/              logic (maths), engines (MediaPipe + simulated), monitor (camera loop, overlay), synthetic face

@@ -1,8 +1,7 @@
 // Runs the face engine on the camera video ~10 times per second, keeps timed gaze samples and draws the overlay.
 import { features, gazePoint, classify, DEFAULT_BOX, LM } from "./logic.js";
 import { EYE_RING_R, EYE_RING_L, FACE_OVAL } from "./mesh.js";
-
-const COLORS = { screen: "#10b981", left: "#f59e0b", right: "#f59e0b", up: "#f59e0b", down: "#f59e0b", no_face: "#94a3b8" };
+import { STATE as COLORS, CHROMA_LIGHT } from "../brand.js";
 
 export class GazeMonitor {
   /** adjust(label, now) may relabel a frame before it is recorded (e.g. keyboard glances while typing). */
@@ -89,12 +88,12 @@ export class GazeMonitor {
     };
     if (lm.length >= 468) {
       path(FACE_OVAL, true, "rgba(255,255,255,0.55)", 1.5);
-      path(EYE_RING_R, true, "rgba(56,189,248,0.95)", 1.5);
-      path(EYE_RING_L, true, "rgba(56,189,248,0.95)", 1.5);
+      path(EYE_RING_R, true, CHROMA_LIGHT, 1.5);
+      path(EYE_RING_L, true, CHROMA_LIGHT, 1.5);
     }
     for (const iris of [LM.rIris, LM.lIris]) {
       const [x, y] = P(iris);
-      g.beginPath(); g.arc(x, y, Math.max(2.5, w * 0.01), 0, Math.PI * 2); g.fillStyle = "#38bdf8"; g.fill();
+      g.beginPath(); g.arc(x, y, Math.max(2.5, w * 0.01), 0, Math.PI * 2); g.fillStyle = CHROMA_LIGHT; g.fill();
     }
     // Gaze arrow from the nose tip, in the direction of the combined head + eye gaze point.
     const p = gazePoint(features(lm));
