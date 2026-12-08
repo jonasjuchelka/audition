@@ -1,7 +1,7 @@
 // Offline support for demos on bad Wi-Fi.
 // App files: network first (always fresh when online), cache as fallback.
 // vendor/ (model + WebAssembly, versioned): cache first, stored on first use.
-const CACHE = "audition-v7";
+const CACHE = "audition-v8";
 const VENDOR_CACHE = "audition-vendor-v1"; // kept across app versions, so the model is not downloaded again
 const CORE = [
   "./", "index.html", "assets/app.css", "assets/favicon.svg", "assets/logo-mark.svg", "assets/qr.svg",

@@ -56,8 +56,8 @@ export function stopStreams(...streams) {
   for (const s of streams) s?.getTracks().forEach(t => t.stop());
 }
 
-/** Simulated screen (?screen=stub): an animated canvas plus a silent audio track, for tests and demos. */
-function stubCapture() {
+/** Simulated screen (?screen=stub): an animated canvas plus the real microphone (a silent track if there is none), for tests and demos. */
+async function stubCapture() {
   const c = document.createElement("canvas"); c.width = 1280; c.height = 720;
   const g = c.getContext("2d"); const t0 = performance.now();
   const paint = () => {
@@ -71,7 +71,8 @@ function stubCapture() {
   const screen = c.captureStream(5);
   screen.getVideoTracks()[0].addEventListener("ended", () => clearInterval(timer));
   let mic = null;
-  try {
+  try { mic = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch { /* no microphone */ }
+  if (!mic) try {
     const ac = new AudioContext(); const osc = ac.createOscillator(); const gain = ac.createGain();
     gain.gain.value = 0.0001; const dest = ac.createMediaStreamDestination();
     osc.connect(gain).connect(dest); osc.start(); mic = dest.stream;

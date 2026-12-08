@@ -10,6 +10,7 @@ import { saveRecording, clearRecording } from "../media-store.js";
 import { STATE, INK, INK_3, NO_FACE } from "../brand.js";
 
 const PASTE_FLAG_CHARS = 80;
+const andList = items => { const x = items.filter(Boolean); return x.length < 2 ? x.join("") : `${x.slice(0, -1).join(", ")} and ${x[x.length - 1]}`; };
 const FOCUS_FLAG_MS = 2000;
 const TYPING_GRACE_MS = 1500; // looking down within 1.5 s of a key press is a keyboard glance, not a look-away
 
@@ -79,7 +80,7 @@ export function renderRoom(app) {
         <li>A person makes every decision.</li>
       </ul>
       ${S.voiceWanted ? `<label for="candName">Your name<input id="candName" class="field" autocomplete="name" value="${esc(S.name)}"></label>` : ""}
-      <label class="check"><input type="checkbox" id="consent"> <span>I agree to the gaze check${S.voiceWanted ? ", the voice interview" : ""}${S.screenState !== "off" && canShare() ? " and the recording" : ""}.</span></label>
+      <label class="check"><input type="checkbox" id="consent"> <span>I agree to ${andList(["the gaze check", S.voiceWanted && "the voice interview", S.screenState !== "off" && canShare() && "the recording"])}.</span></label>
       <div class="actions">
         <button class="btn primary" id="startBtn" disabled>Start</button>
       </div>
