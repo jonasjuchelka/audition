@@ -89,7 +89,7 @@ Rules: sentence case for everything; no all-caps labels (the literal `REC` is th
 - **Consent box.** A full-width checkbox row; it turns chroma-wash with a blue border once checked, so the state is visible at a glance.
 - **Notices.** Info (chroma wash), warning (orange wash), error (red wash), no border. One sentence that says what happened and what to do.
 - **Step indicator** (candidate room). Six steps: Consent, Camera, Calibrate, Questions, Code, Done. Rounded 4 px bars: blue for done, black for the current step (with its name in bold), grey for later steps. On phones only the current step shows its name.
-- **Room bar.** A sticky white panel: timer (Plex Mono), look-away count, Sam chip (grey pill), REC chip (tally red pill), gaze chip (blue, orange or grey pill).
+- **Room bar.** A sticky white panel: timer (Plex Mono), look-away count, Sam chip (grey pill with a small sound meter: the microphone while Sam listens, Sam's voice while Sam speaks), REC chip (tally red pill), gaze chip (blue, orange or grey pill).
 - **Slate** (report header). A white panel: role as the title, company below, then a grid of fields split by hairlines: Candidate, Date, Duration, Submitted, Camera, Calibration.
 - **Figures.** Four small white panels, each with one big number and a one- or two-word label.
 - **Gaze timeline.** The hero of the report: 44 px bar in the gaze colors, black ticks for integrity events, a black line where the coding task starts, timecodes underneath, a readout on hover.
