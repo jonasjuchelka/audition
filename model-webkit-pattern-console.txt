@@ -1,0 +1,221 @@
+warning: W1208 01:08:10.896000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:10.932000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:10.934000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:10.935000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:10.935000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:10.936000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:10.936000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:10.936000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:10.936000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:10.937000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:10.938000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:10.938000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:10.938000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+error: E1208 01:08:10.938000 1922656 gl_graph_runner_internal.cc:260] StartGraph failed: INTERNAL: Service "kGpuService", required by node mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__inferencecalculator__mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__InferenceCalculator, was not provided and cannot be created: emscripten_webgl_create_context() returned error 0; StartRun failed
+=== Source Location Trace: ===
+third_party/mediapipe/framework/calculator_graph.cc:726
+third_party/mediapipe/framework/calculator_graph.cc:757
+third_party/mediapipe/framework/calculator_graph.cc:626
+research/drishti/app/pursuit/wasm/graph_utils.cc:107
+warning: W1208 01:08:11.138000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:11.167000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:11.169000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:11.169000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:11.169000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:11.170000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:11.170000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:11.170000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:11.170000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:11.171000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:11.172000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:11.172000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:11.173000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:11.173000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:11.173000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:11.173000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:11.173000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: Graph successfully started running.
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+warning: W1208 01:08:11.198000 1922656 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+warning: W1208 01:08:11.212000 1922656 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+log: Graph finished closing successfully.
+warning: W1208 01:08:11.804000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:11.835000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:11.837000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:11.837000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:11.837000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:11.838000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:11.838000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:11.838000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:11.838000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:11.839000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:11.840000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:11.840000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:11.840000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+error: E1208 01:08:11.840000 1922656 gl_graph_runner_internal.cc:260] StartGraph failed: INTERNAL: Service "kGpuService", required by node mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__inferencecalculator__mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__InferenceCalculator, was not provided and cannot be created: emscripten_webgl_create_context() returned error 0; StartRun failed
+=== Source Location Trace: ===
+third_party/mediapipe/framework/calculator_graph.cc:726
+third_party/mediapipe/framework/calculator_graph.cc:757
+third_party/mediapipe/framework/calculator_graph.cc:626
+research/drishti/app/pursuit/wasm/graph_utils.cc:107
+warning: W1208 01:08:12.105000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:12.137000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.139000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:12.139000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:12.140000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:12.140000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.140000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:12.140000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:12.140000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:12.141000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.142000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:12.142000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:12.142000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:12.143000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.143000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:12.143000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:12.143000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: Graph successfully started running.
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+warning: W1208 01:08:12.169000 1922656 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+warning: W1208 01:08:12.182000 1922656 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+log: Graph finished closing successfully.
+warning: W1208 01:08:12.528000 1880752 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:12.561000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.562000 1880752 gl_context_webgl.cc:108] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:84
+warning: W1208 01:08:12.563000 1880752 gl_context_webgl.cc:109] Fall back on WebGL 1.
+log: I1208 01:08:12.563000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 1 context.
+log: I1208 01:08:12.563000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.563000 1880752 gl_context_webgl.cc:108] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:84
+warning: W1208 01:08:12.564000 1880752 gl_context_webgl.cc:109] Fall back on WebGL 1.
+log: I1208 01:08:12.564000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 1 context.
+log: I1208 01:08:12.565000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.566000 1880752 gl_context_webgl.cc:108] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:84
+warning: W1208 01:08:12.566000 1880752 gl_context_webgl.cc:109] Fall back on WebGL 1.
+log: I1208 01:08:12.566000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 1 context.
+error: E1208 01:08:12.566000 1880752 gl_graph_runner_internal.cc:260] StartGraph failed: INTERNAL: Service "kGpuService", required by node mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__inferencecalculator__mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__InferenceCalculator, was not provided and cannot be created: emscripten_webgl_create_context() returned error 0; StartRun failed
+=== Source Location Trace: ===
+third_party/mediapipe/framework/calculator_graph.cc:685
+third_party/mediapipe/framework/calculator_graph.cc:716
+third_party/mediapipe/framework/calculator_graph.cc:585
+research/drishti/app/pursuit/wasm/graph_utils.cc:100
+warning: W1208 01:08:12.811000 1880752 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:12.841000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.842000 1880752 gl_context_webgl.cc:108] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:84
+warning: W1208 01:08:12.842000 1880752 gl_context_webgl.cc:109] Fall back on WebGL 1.
+log: I1208 01:08:12.843000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 1 context.
+log: I1208 01:08:12.843000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.843000 1880752 gl_context_webgl.cc:108] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:84
+warning: W1208 01:08:12.843000 1880752 gl_context_webgl.cc:109] Fall back on WebGL 1.
+log: I1208 01:08:12.843000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 1 context.
+log: I1208 01:08:12.844000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.846000 1880752 gl_context_webgl.cc:108] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:84
+warning: W1208 01:08:12.846000 1880752 gl_context_webgl.cc:109] Fall back on WebGL 1.
+log: I1208 01:08:12.846000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 1 context.
+log: I1208 01:08:12.846000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 2 context.
+warning: W1208 01:08:12.846000 1880752 gl_context_webgl.cc:108] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:84
+warning: W1208 01:08:12.846000 1880752 gl_context_webgl.cc:109] Fall back on WebGL 1.
+log: I1208 01:08:12.846000 1880752 gl_context_webgl.cc:83] Couldn't create webGL 1 context.
+log: Graph successfully started running.
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+warning: W1208 01:08:12.873000 1880752 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+warning: W1208 01:08:12.894000 1880752 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+log: Graph finished closing successfully.
+warning: W1208 01:08:13.727000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:13.767000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:13.768000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:13.768000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:13.768000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:13.770000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:13.770000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:13.770000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:13.771000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:13.771000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:13.773000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:13.773000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:13.773000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+error: E1208 01:08:13.773000 1922656 gl_graph_runner_internal.cc:260] StartGraph failed: INTERNAL: Service "kGpuService", required by node mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__inferencecalculator__mediapipe_tasks_vision_face_landmarker_facelandmarkergraph__mediapipe_tasks_vision_face_detector_facedetectorgraph__mediapipe_tasks_core_inferencesubgraph__InferenceCalculator, was not provided and cannot be created: emscripten_webgl_create_context() returned error 0; StartRun failed
+=== Source Location Trace: ===
+third_party/mediapipe/framework/calculator_graph.cc:726
+third_party/mediapipe/framework/calculator_graph.cc:757
+third_party/mediapipe/framework/calculator_graph.cc:626
+research/drishti/app/pursuit/wasm/graph_utils.cc:107
+warning: W1208 01:08:14.010000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:08:14.064000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:14.065000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:14.066000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:14.066000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:14.067000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:14.068000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:14.068000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:14.068000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:14.075000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:14.075000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:14.075000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:14.075000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: I1208 01:08:14.076000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 2 context.
+warning: W1208 01:08:14.076000 1922656 gl_context_webgl.cc:116] Creating a context with WebGL 2 failed: UNKNOWN: emscripten_webgl_create_context() returned error 0
+=== Source Location Trace: ===
+third_party/mediapipe/gpu/gl_context_webgl.cc:92
+warning: W1208 01:08:14.076000 1922656 gl_context_webgl.cc:117] Fall back on WebGL 1.
+log: I1208 01:08:14.076000 1922656 gl_context_webgl.cc:91] Couldn't create webGL 1 context.
+log: Graph successfully started running.
+warning: [gaze] detect failed TypeError: undefined is not an object (evaluating 'GLctx.activeTexture')
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+warning: W1208 01:08:16.830000 1922656 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+warning: W1208 01:08:16.842000 1922656 inference_feedback_manager.cc:121] Feedback manager requires a model with a single signature inference. Disabling support for feedback tensors.
+log: Graph finished closing successfully.

@@ -1,0 +1,240 @@
+{
+  "base": "http://localhost:8000/",
+  "checks": [
+    {
+      "name": "1 step indicator starts at Consent",
+      "pass": true,
+      "detail": "Consent"
+    },
+    {
+      "name": "1 name field reachable with Tab",
+      "pass": true,
+      "detail": "3 presses"
+    },
+    {
+      "name": "1 focused field shows a visible focus ring",
+      "pass": true,
+      "detail": "solid 2px"
+    },
+    {
+      "name": "1 Space ticks the consent box",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1 Start is next in tab order and enabled",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1 focused button shows a visible focus ring",
+      "pass": true,
+      "detail": "solid 2px"
+    },
+    {
+      "name": "1 step indicator moves to Calibrate",
+      "pass": true,
+      "detail": "Calibrate"
+    },
+    {
+      "name": "1 step indicator moves to Questions",
+      "pass": true,
+      "detail": "Questions"
+    },
+    {
+      "name": "1 step indicator moves to Code",
+      "pass": true,
+      "detail": "Code"
+    },
+    {
+      "name": "1 Tab in the editor inserts spaces instead of leaving",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1 Esc then Tab leaves the editor",
+      "pass": true,
+      "detail": "notes"
+    },
+    {
+      "name": "1 keyboard-only audition reaches the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "1 report keeps the candidate's name",
+      "pass": true,
+      "detail": "Kim Keyboard"
+    },
+    {
+      "name": "1 simulated audio levels recorded (Sam played, mic heard)",
+      "pass": true,
+      "detail": "{\"mic_peak\":0.193,\"sam_peak\":0.539,\"mic_active_s\":0.2,\"sam_active_s\":0.5}"
+    },
+    {
+      "name": "2 home: every focused control shows a focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2 setup: every focused control shows a focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2 room: every focused control shows a focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "2 report: every focused control shows a focus ring",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 320px phone: no sideways scrolling on any page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 320px phone: no text smaller than 12px on the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 iPhone 13: no sideways scrolling on any page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 iPhone 13: no text smaller than 12px on the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 phone landscape: no sideways scrolling on any page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 phone landscape: no text smaller than 12px on the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 phone landscape: sticky room bar leaves room to work (≤ 25% of the height)",
+      "pass": true,
+      "detail": "53px"
+    },
+    {
+      "name": "3 tablet: no sideways scrolling on any page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 tablet: no text smaller than 12px on the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 wide desktop: no sideways scrolling on any page",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "3 wide desktop: no text smaller than 12px on the report",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "4 long role and company: no sideways scrolling in the room",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "4 three long questions: no sideways scrolling",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "4 long names: report has no sideways scrolling",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "5 last 10 seconds: the timer turns red",
+      "pass": true,
+      "detail": "rgb(228, 0, 43)"
+    },
+    {
+      "name": "5 questions end on their own and the coding task opens",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "5 audition submits itself when time runs out",
+      "pass": true,
+      "detail": "Candidate Tim Timer Date Dec 8, 2026, 1:09 AM Duration 0:34 Submitted When time ran out Camera Simulated camera: scripte"
+    },
+    {
+      "name": "6 back and forward mid-audition returns to a fresh consent step",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "6 no leftover overlay or recording indicator",
+      "pass": true,
+      "detail": "{\"calib\":false,\"rec\":true}"
+    },
+    {
+      "name": "6 no script errors while leaving and coming back",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "7 home: exactly one page heading (h1)",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "7 setup: exactly one page heading (h1)",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "7 room: exactly one page heading (h1)",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "7 report: exactly one page heading (h1)",
+      "pass": true,
+      "detail": "1"
+    },
+    {
+      "name": "7 every page has its own title",
+      "pass": true,
+      "detail": "Audition / Set up an audition · Audition / Candidate room · Audition / Report · Audition"
+    },
+    {
+      "name": "7 home stays short (under 140 words)",
+      "pass": true,
+      "detail": "103 words"
+    },
+    {
+      "name": "7 reduced motion: the REC dot stops pulsing",
+      "pass": true,
+      "detail": "none"
+    },
+    {
+      "name": "7 sound meter moves during the voice interview",
+      "pass": true,
+      "detail": "100%"
+    },
+    {
+      "name": "no script errors on any page",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

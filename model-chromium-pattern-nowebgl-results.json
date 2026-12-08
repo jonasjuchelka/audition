@@ -1,0 +1,57 @@
+{
+  "base": "http://localhost:8000/",
+  "browser": "chromium",
+  "video": false,
+  "checks": [
+    {
+      "name": "model source loads: self-hosted",
+      "pass": true,
+      "detail": "316 ms"
+    },
+    {
+      "name": "model source loads: CDN 0.10.21",
+      "pass": true,
+      "detail": "523 ms"
+    },
+    {
+      "name": "model source loads: CDN 0.10.14",
+      "pass": true,
+      "detail": "381 ms"
+    },
+    {
+      "name": "at least one model source loads",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "camera and model ready in under 30 s",
+      "pass": true,
+      "detail": "279 ms"
+    },
+    {
+      "name": "model source shown",
+      "pass": true,
+      "detail": "Face Landmarker (self-hosted)"
+    },
+    {
+      "name": "model status is decided (runs, or says clearly that it cannot)",
+      "pass": true,
+      "detail": "cannot run here"
+    },
+    {
+      "name": "chromium with WebGL must run the model",
+      "pass": true,
+      "detail": "chromium"
+    },
+    {
+      "name": "no WebGL: clear error instead of a silent failure",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "no WebGL: simulated camera still works",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

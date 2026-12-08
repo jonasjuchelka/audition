@@ -1,0 +1,1163 @@
+{
+  "base": "http://localhost:8000/",
+  "seconds": 51,
+  "summary": [
+    {
+      "profile": "nocamera",
+      "skipped": false,
+      "passed": 7,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "camera denied: plain message",
+          "pass": true,
+          "detail": "Camera access was blocked. Allow the camera for this site in your browser settings, or continue with the simulated camera."
+        },
+        {
+          "name": "camera denied: demo-mode button",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "report says gaze check unavailable",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "demo mode starts after camera error",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "storage blocked: setup kept for this tab",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "storage blocked: report renders",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "storage blocked: no page errors",
+          "pass": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "profile": "desktop",
+      "skipped": false,
+      "passed": 75,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "1 home loads under 2 s",
+          "pass": true,
+          "detail": "1225 ms (wall clock incl. browser start 1351 ms)"
+        },
+        {
+          "name": "1 title is Audition",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "1 two main buttons",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "home: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "home: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "home: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "home: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 demo timings fill 60 s and 60 s",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 summary shows candidate link",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "setup: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "setup: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "setup: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "setup: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 values survive reload",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start disabled before consent",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 text says video is not uploaded",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 room shows the configured role",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 consent names the voice interview and the screen recording",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start needs the candidate's name (Sam greets by name)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start enabled after consent",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 video is playsinline and muted",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "room consent: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "room consent: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "room consent: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "room consent: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 chip says Looking at the screen",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 model source shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 self-check: face found ticks",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "5 calibrated with 5 points",
+          "pass": true,
+          "detail": "5-point (21 frames)"
+        },
+        {
+          "name": "6 begin button shares the screen",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 screen recording runs (REC shown)",
+          "pass": true,
+          "detail": "on"
+        },
+        {
+          "name": "6 live transcript shows Sam and the candidate",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 voice chip shows Sam",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 timer counts down",
+          "pass": true,
+          "detail": "0:17 -> 0:16"
+        },
+        {
+          "name": "6 all questions shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "questions: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "questions: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "questions: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "questions: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 timer bar stays visible when scrolling",
+          "pass": true,
+          "detail": "top 8"
+        },
+        {
+          "name": "9 chip turns amber: Looking away (left)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "9 live look-away counter ≥ 1",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 editor has the starter code",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 Sam switches to the technical part",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 Tab inserts four spaces",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "coding task: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "coding task: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "coding task: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "coding task: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "10 report opens (submit button)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 on-screen share shown",
+          "pass": true,
+          "detail": "81.5%"
+        },
+        {
+          "name": "11 two or more look-aways",
+          "pass": true,
+          "detail": "2"
+        },
+        {
+          "name": "11 longest look-away ≥ 1.5 s",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "11 face-visible share shown",
+          "pass": true,
+          "detail": "100%"
+        },
+        {
+          "name": "11 timeline has coloured segments",
+          "pass": true,
+          "detail": "5"
+        },
+        {
+          "name": "11 timeline marks the phase boundary",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 events list left and down look-aways",
+          "pass": true,
+          "detail": "0:03\tLarge paste (120 characters, answer 2)\t– | 0:03\tLeft the page\t0.7 s | 0:12\tLooked away (left)\t3.0 s | 0:27\tLooked away (down)\t2.5 s"
+        },
+        {
+          "name": "11 integrity: large paste",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 integrity: left the page",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 answers and code shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 response time shown (first keystroke)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 note: signals for a human reviewer, not a decision",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 simulated data is labelled",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 interview transcript with Sam and the candidate",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 screen recording playable in the report",
+          "pass": true,
+          "detail": "354735 bytes"
+        },
+        {
+          "name": "11 clicking a transcript time jumps in the recording",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "report: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "report: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "report: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "report: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 timeline tooltip on hover",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "12 report survives reload",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "13 downloaded JSON has samples and the summary",
+          "pass": true,
+          "detail": "289 samples"
+        },
+        {
+          "name": "13 report file opens on another browser",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "no console errors",
+          "pass": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "profile": "pixel",
+      "skipped": false,
+      "passed": 72,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "1 home loads under 2 s",
+          "pass": true,
+          "detail": "478 ms (wall clock incl. browser start 546 ms)"
+        },
+        {
+          "name": "1 title is Audition",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "1 two main buttons",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "home: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "home: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "home: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "home: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 demo timings fill 60 s and 60 s",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 summary shows candidate link",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "setup: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "setup: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "setup: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "setup: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 values survive reload",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start disabled before consent",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 text says video is not uploaded",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 room shows the configured role",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 consent names the voice interview and the screen recording",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start needs the candidate's name (Sam greets by name)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start enabled after consent",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 video is playsinline and muted",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "room consent: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "room consent: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "room consent: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "room consent: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 chip says Looking at the screen",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 model source shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 self-check: face found ticks",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "5 calibrated with 5 points",
+          "pass": true,
+          "detail": "5-point (21 frames)"
+        },
+        {
+          "name": "6 begin button shares the screen",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 screen recording runs (REC shown)",
+          "pass": true,
+          "detail": "on"
+        },
+        {
+          "name": "6 live transcript shows Sam and the candidate",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 voice chip shows Sam",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 timer counts down",
+          "pass": true,
+          "detail": "0:17 -> 0:16"
+        },
+        {
+          "name": "6 all questions shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "questions: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "questions: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "questions: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "questions: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 timer bar stays visible when scrolling",
+          "pass": true,
+          "detail": "top 8"
+        },
+        {
+          "name": "9 chip turns amber: Looking away (left)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "9 live look-away counter ≥ 1",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 editor has the starter code",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 Sam switches to the technical part",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 Tab inserts four spaces",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "coding task: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "coding task: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "coding task: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "coding task: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "10 report opens (timer)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 on-screen share shown",
+          "pass": true,
+          "detail": "83.7%"
+        },
+        {
+          "name": "11 two or more look-aways",
+          "pass": true,
+          "detail": "2"
+        },
+        {
+          "name": "11 longest look-away ≥ 1.5 s",
+          "pass": true,
+          "detail": "3"
+        },
+        {
+          "name": "11 face-visible share shown",
+          "pass": true,
+          "detail": "100%"
+        },
+        {
+          "name": "11 timeline has coloured segments",
+          "pass": true,
+          "detail": "5"
+        },
+        {
+          "name": "11 timeline marks the phase boundary",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 events list left and down look-aways",
+          "pass": true,
+          "detail": "0:03\tLarge paste (120 characters, answer 2)\t– | 0:03\tLeft the page\t0.7 s | 0:12\tLooked away (left)\t3.0 s | 0:27\tLooked away (down)\t2.5 s"
+        },
+        {
+          "name": "11 integrity: large paste",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 integrity: left the page",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 answers and code shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 response time shown (first keystroke)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 note: signals for a human reviewer, not a decision",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 simulated data is labelled",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 interview transcript with Sam and the candidate",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 screen recording playable in the report",
+          "pass": true,
+          "detail": "400207 bytes"
+        },
+        {
+          "name": "11 clicking a transcript time jumps in the recording",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "report: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "report: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "report: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "report: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "12 report survives reload",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "no console errors",
+          "pass": true,
+          "detail": ""
+        }
+      ]
+    },
+    {
+      "profile": "iphone",
+      "skipped": false,
+      "passed": 71,
+      "failed": 0,
+      "checks": [
+        {
+          "name": "1 home loads under 2 s",
+          "pass": true,
+          "detail": "192 ms (wall clock incl. browser start 228 ms)"
+        },
+        {
+          "name": "1 title is Audition",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "1 two main buttons",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "home: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "home: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "home: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "home: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 demo timings fill 60 s and 60 s",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 summary shows candidate link",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "setup: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "setup: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "setup: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "setup: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "2 values survive reload",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start disabled before consent",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 text says video is not uploaded",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 room shows the configured role",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 consent names the voice interview and the screen recording",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start needs the candidate's name (Sam greets by name)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 start enabled after consent",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "3 video is playsinline and muted",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "room consent: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "room consent: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "room consent: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "room consent: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 chip says Looking at the screen",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 model source shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "4 self-check: face found ticks",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "5 calibrated with 5 points",
+          "pass": true,
+          "detail": "5-point (19 frames)"
+        },
+        {
+          "name": "6 begin button shares the screen",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 screen recording runs (REC shown)",
+          "pass": true,
+          "detail": "failed"
+        },
+        {
+          "name": "6 live transcript shows Sam and the candidate",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 voice chip shows Sam",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 timer counts down",
+          "pass": true,
+          "detail": "0:17 -> 0:16"
+        },
+        {
+          "name": "6 all questions shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "questions: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "questions: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "questions: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "questions: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "6 timer bar stays visible when scrolling",
+          "pass": true,
+          "detail": "top 8"
+        },
+        {
+          "name": "9 chip turns amber: Looking away (left)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "9 live look-away counter ≥ 1",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 editor has the starter code",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 Sam switches to the technical part",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "7 Tab inserts four spaces",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "coding task: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "coding task: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "coding task: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "coding task: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "10 report opens (timer)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 on-screen share shown",
+          "pass": true,
+          "detail": "84.1%"
+        },
+        {
+          "name": "11 two or more look-aways",
+          "pass": true,
+          "detail": "2"
+        },
+        {
+          "name": "11 longest look-away ≥ 1.5 s",
+          "pass": true,
+          "detail": "2.9"
+        },
+        {
+          "name": "11 face-visible share shown",
+          "pass": true,
+          "detail": "100%"
+        },
+        {
+          "name": "11 timeline has coloured segments",
+          "pass": true,
+          "detail": "5"
+        },
+        {
+          "name": "11 timeline marks the phase boundary",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 events list left and down look-aways",
+          "pass": true,
+          "detail": "0:03\tLarge paste (120 characters, answer 2)\t– | 0:03\tLeft the page\t0.7 s | 0:12\tLooked away (left)\t2.9 s | 0:27\tLooked away (down)\t2.5 s"
+        },
+        {
+          "name": "11 integrity: large paste",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 integrity: left the page",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 answers and code shown",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 response time shown (first keystroke)",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 note: signals for a human reviewer, not a decision",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 simulated data is labelled",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 interview transcript with Sam and the candidate",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "11 report says there is no screen recording",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "report: no horizontal scroll",
+          "pass": true,
+          "detail": "overflow 0px"
+        },
+        {
+          "name": "report: tap targets ≥ 44 px",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "report: input text ≥ 16 px (no iOS zoom)",
+          "pass": true,
+          "detail": "[]"
+        },
+        {
+          "name": "report: accessibility (axe, WCAG AA) no serious issues",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "12 report survives reload",
+          "pass": true,
+          "detail": ""
+        },
+        {
+          "name": "no console errors",
+          "pass": true,
+          "detail": ""
+        }
+      ]
+    }
+  ]
+}

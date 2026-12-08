@@ -1,0 +1,62 @@
+{
+  "base": "http://localhost:8000/",
+  "browser": "chromium",
+  "video": false,
+  "checks": [
+    {
+      "name": "model source loads: self-hosted",
+      "pass": true,
+      "detail": "594 ms"
+    },
+    {
+      "name": "model source loads: CDN 0.10.21",
+      "pass": true,
+      "detail": "670 ms"
+    },
+    {
+      "name": "model source loads: CDN 0.10.14",
+      "pass": true,
+      "detail": "1181 ms"
+    },
+    {
+      "name": "at least one model source loads",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "camera and model ready in under 30 s",
+      "pass": true,
+      "detail": "3088 ms"
+    },
+    {
+      "name": "model source shown",
+      "pass": true,
+      "detail": "Face Landmarker (self-hosted)"
+    },
+    {
+      "name": "test pattern gives 'Face not visible' without crashing",
+      "pass": true,
+      "detail": "Face not visible"
+    },
+    {
+      "name": "calibration finishes",
+      "pass": true,
+      "detail": "Failed, default box"
+    },
+    {
+      "name": "report renders with the real model",
+      "pass": true,
+      "detail": "Senior Software Engineer  Northstar Labs  Candidate Not given Date Dec 8, 2026, 1:07 AM Duration 0:03 Submitted By the candidate Camera Face Landmarker (self-hosted, GPU) Calibration Default screen bo"
+    },
+    {
+      "name": "the model runs without detect errors",
+      "pass": true,
+      "detail": "0 errors"
+    },
+    {
+      "name": "no page errors",
+      "pass": true,
+      "detail": ""
+    }
+  ]
+}

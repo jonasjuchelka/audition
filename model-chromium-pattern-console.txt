@@ -1,0 +1,35 @@
+warning: W1208 01:07:30.329000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:07:30.368000 1922656 gl_context.cc:386] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL
+warning: W1208 01:07:30.369000 1922656 gl_context.cc:1072] OpenGL error checking is disabled
+log: Graph successfully started running.
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+log: Graph finished closing successfully.
+log: I1208 01:07:30.778000 1922656 gl_context_webgl.cc:140] Successfully destroyed WebGL context with handle 1
+warning: W1208 01:07:31.164000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:07:31.183000 1922656 gl_context.cc:386] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL
+warning: W1208 01:07:31.184000 1922656 gl_context.cc:1072] OpenGL error checking is disabled
+log: Graph successfully started running.
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+log: Graph finished closing successfully.
+log: I1208 01:07:31.452000 1922656 gl_context_webgl.cc:140] Successfully destroyed WebGL context with handle 1
+warning: W1208 01:07:32.077000 1880752 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:07:32.128000 1880752 gl_context.cc:374] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL
+warning: W1208 01:07:32.130000 1880752 gl_context.cc:1060] OpenGL error checking is disabled
+log: Graph successfully started running.
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+log: Graph finished closing successfully.
+log: I1208 01:07:32.633000 1880752 gl_context_webgl.cc:132] Successfully destroyed WebGL context with handle 1
+warning: W1208 01:07:33.006000 1922656 face_landmarker_graph.cc:180] Sets FaceBlendshapesGraph acceleration to xnnpack by default.
+log: I1208 01:07:33.025000 1922656 gl_context.cc:386] GL version: 3.0 (OpenGL ES 3.0 (WebGL 2.0 (OpenGL ES 3.0 Chromium))), renderer: WebKit WebGL
+warning: W1208 01:07:33.025000 1922656 gl_context.cc:1072] OpenGL error checking is disabled
+log: Graph successfully started running.
+error: INFO: Created TensorFlow Lite XNNPACK delegate for CPU.
+warning: [.WebGL-0x19f40ab22300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x19f40ab22300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x19f40ab22300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels
+warning: [.WebGL-0x19f40ab22300]GL Driver Message (OpenGL, Performance, GL_CLOSE_PATH_NV, High): GPU stall due to ReadPixels (this message will no longer repeat)
+info: [gaze] slow device: 8 fps
+info: [gaze] slow device: 6 fps
+info: [gaze] slow device: 4 fps
+log: Graph finished closing successfully.
+log: I1208 01:07:54.655000 1922656 gl_context_webgl.cc:140] Successfully destroyed WebGL context with handle 1
