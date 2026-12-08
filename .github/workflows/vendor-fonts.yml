@@ -21,10 +21,10 @@ jobs:
           mkdir -p /tmp/f && cd /tmp/f
           npm pack @fontsource-variable/archivo@5.1.1 @fontsource/ibm-plex-mono@5.1.1
           for t in *.tgz; do mkdir -p "${t%.tgz}" && tar xzf "$t" -C "${t%.tgz}"; done
-          ls */package/files | head -80
           cd "$GITHUB_WORKSPACE" && mkdir -p assets/fonts
-          cp /tmp/f/fontsource-variable-archivo-*/package/files/archivo-latin-*-normal.woff2 assets/fonts/ || true
-          cp /tmp/f/fontsource-variable-archivo-*/package/files/archivo-latin-ext-*-normal.woff2 assets/fonts/ || true
+          # "standard" = both variable axes: weight 100-900 and width 62-125 %
+          cp /tmp/f/fontsource-variable-archivo-*/package/files/archivo-latin-standard-normal.woff2 assets/fonts/
+          cp /tmp/f/fontsource-variable-archivo-*/package/files/archivo-latin-ext-standard-normal.woff2 assets/fonts/
           for w in 400 500 600; do cp /tmp/f/fontsource-ibm-plex-mono-*/package/files/ibm-plex-mono-latin-$w-normal.woff2 assets/fonts/; done
           cp /tmp/f/fontsource-variable-archivo-*/package/LICENSE assets/fonts/LICENSE-Archivo.txt
           cp /tmp/f/fontsource-ibm-plex-mono-*/package/LICENSE assets/fonts/LICENSE-IBM-Plex-Mono.txt
