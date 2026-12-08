@@ -24,20 +24,21 @@ export function renderRoom(app) {
     answers: cfg.behavioral.map(() => ""), code: cfg.starter, notes: "", integrity: [],
     hiddenAt: null, blurAt: null, timer: null, dead: false, lastCount: 0, lastKeyAt: -1e9, firstInput: {},
     name: "", voiceWanted: params.voice !== "off", voice: null, voiceState: "off", voiceError: null, transcript: [],
-    voiceEnded: null, capture: null, recorder: null, screenState: params.screen === "off" ? "off" : "none",
+    voiceEnded: null, audio: { micPeak: 0, samPeak: 0, micMs: 0, samMs: 0 }, meter: null, capture: null, recorder: null, screenState: params.screen === "off" ? "off" : "none",
   };
   const canShare = () => params.screen === "stub" || (params.screen === "on" && screenSupported());
   const rel = () => (S.t0 === null ? 0 : performance.now() - S.t0);
 
   app.innerHTML = `
   ${fast ? `<p class="notice warn testmode">Test mode: shortened timers.</p>` : ""}
+  <h1 class="sr-only">Candidate room</h1>
   <ol class="steps-ind" id="stepInd" aria-label="Audition steps">
     ${["Consent", "Camera", "Calibrate", "Questions", "Code", "Done"].map((n, i) => `<li><span class="n">${i + 1}</span><span class="name">${n}</span></li>`).join("")}
   </ol>
   <div class="roombar" id="roombar">
     <div class="rb-phase"><span class="rb-step" id="rbPhase">Not started</span><strong class="rb-timer" id="rbTimer">–:––</strong></div>
     <span class="rb-count" id="rbCount" hidden>Look-aways: <b id="rbCountN">0</b></span>
-    <span class="vchip" id="vchip" hidden><span class="vdot"></span><span id="vchipText">Sam</span></span>
+    <span class="vchip" id="vchip" hidden><span class="vdot"></span><span id="vchipText">Sam</span><span class="vmeter" title="Sound level: your microphone while Sam listens, Sam's voice while Sam speaks" aria-hidden="true"><i></i></span></span>
     <span class="rchip" id="rchip" hidden title="Screen and voice are being recorded on this device"><span class="rdot"></span>REC</span>
     <div class="chip" id="chip" role="status" aria-live="polite"><span class="dot"></span><span id="chipText">Camera off</span></div>
   </div>
@@ -351,8 +352,25 @@ export function renderRoom(app) {
       if (S.dead || S.phase === "done") { v.end(); return; }
       S.voice = v; S.conversationId = v.id();
       if (S.voiceState === "connecting") { S.voiceState = "listening"; setVoiceChip(); }
+      startMeter();
     }).catch(error => { endedResolve(); voiceFailed(error.message); });
   }
+
+  // Sound levels: the meter in the Sam chip shows that the microphone hears the candidate and that Sam's voice plays.
+  function startMeter() {
+    const bar = $("#vchip .vmeter i");
+    S.meter = setInterval(() => {
+      if (!S.voice?.levels) return;
+      const { input, output } = S.voice.levels();
+      const a = S.audio;
+      a.micPeak = Math.max(a.micPeak, input); a.samPeak = Math.max(a.samPeak, output);
+      if (input > 0.02) a.micMs += 100;
+      if (output > 0.02) a.samMs += 100;
+      const lvl = S.voiceState === "speaking" ? output : input;
+      if (bar) bar.style.width = `${Math.min(100, Math.round(lvl * 250))}%`;
+    }, 100);
+  }
+  function stopMeter() { clearInterval(S.meter); S.meter = null; }
 
   function voiceFailed(message) {
     S.voiceError = message; S.voiceState = "off"; setVoiceChip();
@@ -486,6 +504,7 @@ export function renderRoom(app) {
       await Promise.race([S.voiceEnded, sleep(fast ? 2500 : 9000)]);
       await S.voice.end();
     }
+    stopMeter();
     let recording = null;
     if (S.recorder) {
       const blob = await S.recorder.stop();
@@ -516,7 +535,10 @@ export function renderRoom(app) {
       gaze_flags: S.gaze && samples.length ? reviewFlags(summary) : [{ level: "info", text: "Gaze check unavailable: the camera was not used." }],
       integrity: S.integrity,
       gaze_error: S.gazeError || null,
-      voice: { used: S.voiceWanted && !S.voiceError && S.transcript.length > 0, simulated: params.voice === "stub", conversation_id: S.conversationId || null, error: S.voiceError },
+      voice: {
+        used: S.voiceWanted && !S.voiceError && S.transcript.length > 0, simulated: params.voice === "stub", conversation_id: S.conversationId || null, error: S.voiceError,
+        audio: S.voice ? { mic_peak: +S.audio.micPeak.toFixed(3), sam_peak: +S.audio.samPeak.toFixed(3), mic_active_s: +(S.audio.micMs / 1000).toFixed(1), sam_active_s: +(S.audio.samMs / 1000).toFixed(1) } : null,
+      },
       transcript: S.transcript,
       recording: recording || { none: true, reason: S.screenState === "off" ? "off" : S.screenState === "skipped" ? "skipped by the candidate" : S.screenState === "failed" ? "this browser could not record" : canShare() ? "not available" : "needs a computer" },
     };
@@ -626,6 +648,7 @@ export function renderRoom(app) {
   return () => {
     S.dead = true;
     stepObserver.disconnect();
+    stopMeter();
     S.voice?.end();
     S.recorder?.stop();
     stopStreams(S.capture?.screen, S.capture?.mic);

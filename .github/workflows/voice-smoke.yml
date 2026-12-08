@@ -1,11 +1,15 @@
 name: Voice smoke test
 # Starts ONE short real conversation with the ElevenLabs agent on the live site (uses credits). Run by hand only.
+# A synthesized candidate voice (espeak-ng) answers Sam through Chrome's fake microphone.
+# Results go to the voice-results branch (screenshots, transcript, checks).
 on:
   workflow_dispatch:
+permissions:
+  contents: write
 jobs:
   voice:
     runs-on: ubuntu-24.04
-    timeout-minutes: 10
+    timeout-minutes: 12
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-node@v4
@@ -13,12 +17,17 @@ jobs:
           node-version: 22
       - run: npm i --no-save --no-package-lock playwright@1.52.0
       - run: npx playwright install --with-deps chromium
-      - name: Silent fake microphone
-        run: python3 -c "import wave; w=wave.open('/tmp/silence.wav','wb'); w.setnchannels(1); w.setsampwidth(2); w.setframerate(16000); w.writeframes(b'\\x00\\x00'*16000*60); w.close()"
-      - run: SILENCE_WAV=/tmp/silence.wav OUT=voice-out node tests/e2e/voice-smoke.mjs https://jonasjuchelka.com/audition/
-      - uses: actions/upload-artifact@v4
+      - name: Candidate voice for the fake microphone
+        run: |
+          sudo apt-get update -q > /dev/null && sudo apt-get install -y -q espeak-ng > /dev/null
+          python3 tests/e2e/candidate-voice.py /tmp/candidate.wav
+      - name: Real conversation with Sam on the live site
+        run: CANDIDATE_WAV=/tmp/candidate.wav OUT=voice-out node tests/e2e/voice-smoke.mjs https://jonasjuchelka.com/audition/
+      - name: Publish results to the voice-results branch
         if: always()
-        with:
-          name: voice-smoke
-          path: voice-out
-          retention-days: 5
+        run: |
+          cd voice-out
+          echo "commit ${GITHUB_SHA} · run ${GITHUB_RUN_ID} · $(date -u '+%Y-%m-%d %H:%M UTC')" > RUN.txt
+          git init -q && git checkout -q -b voice-results && git add -A
+          git -c user.name=audition-ci -c user.email=audition-ci@users.noreply.github.com commit -qm "Voice test ${GITHUB_SHA::7}"
+          git push -qf "https://x-access-token:${{ github.token }}@github.com/${{ github.repository }}.git" voice-results

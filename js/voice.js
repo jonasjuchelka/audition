@@ -7,7 +7,8 @@ const SDK_URL = new URL("../vendor/elevenlabs/client.js", import.meta.url).href;
 export const APP_MESSAGES = { technical: "Start technical part", wrapUp: "Wrap up" };
 
 /**
- * Start a voice conversation. Returns { id(), send(text), end(), stub } or throws with a plain-language message.
+ * Start a voice conversation. Returns { id(), send(text), end(), levels(), stub } or throws with a plain-language message.
+ * levels() gives the current microphone and speaker volume, 0 to 1: { input, output }.
  * Callbacks: onMessage({ source: "ai" | "user", text }), onMode("speaking" | "listening"), onEnd(reason), onError(text).
  */
 export async function startVoice({ dynamicVariables, onMessage, onMode = () => {}, onEnd = () => {}, onError = () => {}, stub = false }) {
@@ -38,16 +39,20 @@ export async function startVoice({ dynamicVariables, onMessage, onMode = () => {
     id: () => (typeof conv.getId === "function" ? conv.getId() : null),
     send: text => { try { conv.sendUserMessage(text); } catch { /* connection closing */ } },
     end: async () => { try { await conv.endSession(); } catch { /* already closed */ } },
+    levels: () => {
+      try { return { input: Number(conv.getInputVolume()) || 0, output: Number(conv.getOutputVolume()) || 0 }; } catch { return { input: 0, output: 0 }; }
+    },
   };
 }
 
 /** Scripted stand-in for tests and demos without a microphone (?voice=stub). */
 function startStubVoice({ dynamicVariables: v, onMessage, onMode, onEnd }) {
   const timers = [];
-  let ended = false;
+  let ended = false, mode = "listening";
   const say = (ms, source, text) => timers.push(setTimeout(() => {
     if (ended) return;
-    onMode(source === "ai" ? "speaking" : "listening");
+    mode = source === "ai" ? "speaking" : "listening";
+    onMode(mode);
     onMessage({ source, text });
   }, ms));
   const q = String(v.behavioral_questions || "").split("\n").filter(Boolean);
@@ -74,5 +79,6 @@ function startStubVoice({ dynamicVariables: v, onMessage, onMode, onEnd }) {
       }
     },
     end: async () => finish(),
+    levels: () => (ended ? { input: 0, output: 0 } : mode === "speaking" ? { input: 0, output: 0.3 + 0.3 * Math.random() } : { input: 0.1 + 0.3 * Math.random(), output: 0 }),
   };
 }

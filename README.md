@@ -76,7 +76,9 @@ The full plan with expected results is in [TESTPLAN.md](TESTPLAN.md).
 | L3 | Same click-through on iPhone 14 (WebKit) and Pixel 7, plus mobile UI rules | [E2E](.github/workflows/e2e.yml) |
 | L4 | Real Face Landmarker with a fake camera: loads from every source, runs without errors, no crash without a face; in a browser without WebGL the room says clearly that the model cannot run and offers the simulated camera | [`tests/e2e/model.mjs`](tests/e2e/model.mjs) |
 | L4 | Offline: after one visit the page and the model load with the server switched off | [`tests/e2e/offline.mjs`](tests/e2e/offline.mjs) |
+| L3 | Usability: the whole audition with the keyboard only, focus rings on every control, the step indicator, 320 px to 1920 px and phone landscape, very long names and questions, timers that run out, the back button mid-audition, reduced motion, one heading per page | [`tests/e2e/usability.mjs`](tests/e2e/usability.mjs) |
 | L5 | Live site, model files and a click-through on the deployed URL every 30 minutes | [Live monitor](.github/workflows/monitor.yml) |
+| L5 | Voice, by hand: one real conversation with Sam on the live site; a synthesized candidate voice answers through a fake microphone. Checks that Sam's voice plays, the microphone hears the candidate, the answer is transcribed, Sam switches to the coding part and says goodbye, and the screen recording carries the candidate's voice | [Voice smoke test](.github/workflows/voice-smoke.yml), results on the [`voice-results`](https://github.com/jonasjuchelka/audition/tree/voice-results) branch |
 
 Each E2E run pushes its screenshots and `results.json` to the [`e2e-results`](https://github.com/jonasjuchelka/audition/tree/e2e-results) branch.
 

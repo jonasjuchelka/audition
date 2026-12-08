@@ -32,6 +32,9 @@ jobs:
       - run: npx playwright install --with-deps chromium
       - name: Click-through on the live site
         run: OUT=live-out node tests/e2e/run.mjs "$SITE" desktop
+      - name: Usability on the live site
+        if: always()
+        run: OUT=live-out node tests/e2e/usability.mjs "$SITE"
       - name: Real model on the live site (self-hosted files, camera test pattern)
         if: always()
         run: OUT=live-out node tests/e2e/model.mjs "$SITE"

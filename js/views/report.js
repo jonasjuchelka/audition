@@ -221,7 +221,7 @@ function voiceSection(r) {
     return `<section class="panel">${head}<p class="notice warn" style="margin:0">No voice interview${r.voice?.error ? `: ${esc(r.voice.error)}` : "."} The candidate typed the answers.</p></section>`;
   }
   return `<section class="panel" id="transcriptSection">${head}
-    ${r.voice?.simulated ? `<p class="small">Simulated conversation (demo mode).</p>` : ""}
+    ${r.voice?.simulated ? `<p class="small">Simulated conversation (demo mode).</p>` : ""}${r.voice?.audio && r.voice.audio.mic_peak < 0.02 ? `<p class="notice warn">The microphone picked up no sound. The candidate may have been muted.</p>` : ""}
     <div class="tscript" tabindex="0" aria-label="Transcript">${lines.map(l => `<p class="tl ${l.source === "ai" ? "ai" : "user"}"><span class="tc"><button class="seek" data-t="${l.t}" hidden>${stamp(l.t)}</button><span class="seek-off">${stamp(l.t)}</span></span><span class="tx"><b>${l.source === "ai" ? "Sam" : "Candidate"}</b> ${esc(l.text)}</span></p>`).join("")}</div>
   </section>`;
 }

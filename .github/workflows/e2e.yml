@@ -26,6 +26,9 @@ jobs:
         run: python3 -m http.server 8000 >/dev/null 2>&1 &
       - name: Click-through (desktop, iPhone, Pixel, no camera)
         run: AXE=1 REQUIRE_ALL=1 OUT=e2e-out node tests/e2e/run.mjs http://localhost:8000/ desktop iphone pixel nocamera
+      - name: Usability (keyboard only, screen sizes, long content, timers, back button, reduced motion)
+        if: always()
+        run: OUT=e2e-out node tests/e2e/usability.mjs http://localhost:8000/
       - name: Summary
         if: always()
         run: |
