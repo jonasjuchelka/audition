@@ -1,0 +1,51 @@
+{
+  "base": "https://jonasjuchelka.com/audition/",
+  "at": "2026-12-08T01:13:08.628Z",
+  "checks": [
+    {
+      "name": "Sam connects and greets the candidate by name",
+      "pass": true,
+      "detail": "Sam Hi Smoke Test, I'm Sam from Northstar Labs. This audition takes two minutes: one minute of behavioral questions, then a short technical task. Ready?"
+    },
+    {
+      "name": "the sound meter in the Sam chip moves",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sam hears the candidate and the answer is transcribed",
+      "pass": true,
+      "detail": "You Yes, I'm ready. (after 12 s)"
+    },
+    {
+      "name": "Sam switches to the technical part on the app message",
+      "pass": true,
+      "detail": ""
+    },
+    {
+      "name": "Sam's voice played (output level)",
+      "pass": true,
+      "detail": "{\"mic_peak\":0.367,\"sam_peak\":0.461,\"mic_active_s\":14.7,\"sam_active_s\":31.9}"
+    },
+    {
+      "name": "the microphone picked up the candidate (input level)",
+      "pass": true,
+      "detail": "{\"mic_peak\":0.367,\"sam_peak\":0.461,\"mic_active_s\":14.7,\"sam_active_s\":31.9}"
+    },
+    {
+      "name": "Sam says goodbye before the call ends",
+      "pass": true,
+      "detail": "That's time. Thank you, Smoke Test. The hiring team at Northstar Labs will review your audition. Goodbye!"
+    },
+    {
+      "name": "report shows the transcript with Sam and the candidate",
+      "pass": true,
+      "detail": "6 lines"
+    },
+    {
+      "name": "the screen recording carries the candidate's voice",
+      "pass": true,
+      "detail": "{\"bytes\":0,\"seconds\":43.1,\"rms\":0.0498}"
+    }
+  ]
+}

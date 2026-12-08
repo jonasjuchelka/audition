@@ -1,0 +1,8 @@
+1.9s Sam: Hi Smoke Test, I'm Sam from Northstar Labs. This audition takes two minutes: one minute of behavioral questions, then a short technical task. Ready?
+11.9s Candidate: Yes, I'm ready.
+13.3s Sam: Tell me about a time you shipped something under a hard deadline. What did you cut, and why?
+28.1s Candidate: We had two weeks to launch the payments page. I cut the saved cards feature and shipped the core checkout on time.
+31.0s Sam: Thanks. Let's switch to the technical part. Please look at the code editor. 
+
+Please fix top_k_frequent so it returns the k most frequent numbers, most frequent first, and explain your fix out loud.
+37.2s Sam: That's time. Thank you, Smoke Test. The hiring team at Northstar Labs will review your audition. Goodbye!
