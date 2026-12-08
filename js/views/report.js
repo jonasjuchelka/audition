@@ -14,7 +14,7 @@ export function renderReport(app) {
   const r = store.result();
   if (!r) {
     app.innerHTML = `<div class="panel empty"><h1>No report yet</h1>
-      <p class="lede" style="margin:0 auto 12px">A report appears here after a candidate submits an audition in this browser.</p>
+      <p class="lede">It appears here after a candidate submits an audition.</p>
       <div class="cta" style="justify-content:center"><a class="btn primary" href="#/room">Open the candidate room</a><a class="btn ghost" href="#/setup">Set up an audition</a>${openFileButton()}</div></div>`;
     wireOpenFile(app);
     return;
@@ -59,12 +59,12 @@ export function renderReport(app) {
   </header>
   ${r.test_mode ? `<p class="notice warn">Test mode: this audition ran with shortened timers.</p>` : ""}
 
-  <p class="notice">These are <b>signals for a human reviewer, not a decision</b>. Looking away can mean thinking, reading notes or a second monitor. Talk to the candidate before drawing conclusions.</p>
+  <p class="notice">These are <b>signals for a human reviewer, not a decision</b>. Looking away can also mean thinking.</p>
 
   ${r.gaze_available ? `
   <div class="figures" id="tiles">
-    <div class="fig"><div class="v" data-k="on_screen">${s.on_screen_pct ?? "–"}%</div><div class="k">On screen while the face was visible</div></div>
-    <div class="fig"><div class="v" data-k="look_aways">${s.look_away_count ?? 0}</div><div class="k">Look-aways of 1.5 s or longer${dirText ? ` (${esc(dirText)})` : ""}</div></div>
+    <div class="fig"><div class="v" data-k="on_screen">${s.on_screen_pct ?? "–"}%</div><div class="k">On screen</div></div>
+    <div class="fig"><div class="v" data-k="look_aways">${s.look_away_count ?? 0}</div><div class="k">Look-aways${dirText ? ` (${esc(dirText)})` : ""}</div></div>
     <div class="fig"><div class="v" data-k="longest">${secs(s.longest_away_ms || 0)}</div><div class="k">Longest look-away</div></div>
     <div class="fig"><div class="v" data-k="face_visible">${s.face_visible_pct ?? "–"}%</div><div class="k">Face visible</div></div>
   </div>
@@ -78,7 +78,6 @@ export function renderReport(app) {
       ${timelineSvg(r, total)}
       <div class="tl-axis"><span>0:00</span><span>${stamp(total / 2)}</span><span>${stamp(total)}</span></div>
     </div>
-    <p class="small tl-hint">Point at the bar to see each stretch with its start, end and length.</p>
   </section>` : `
   <section class="panel"><h2>Gaze check</h2><p class="notice warn" style="margin:0">Gaze check unavailable: ${esc(r.gaze_flags?.[0]?.text?.replace(/^Gaze check unavailable: /, "") || "no gaze data.")}</p></section>`}
 
@@ -222,7 +221,7 @@ function voiceSection(r) {
     return `<section class="panel">${head}<p class="notice warn" style="margin:0">No voice interview${r.voice?.error ? `: ${esc(r.voice.error)}` : "."} The candidate typed the answers.</p></section>`;
   }
   return `<section class="panel" id="transcriptSection">${head}
-    <p class="small">Sam, the AI interviewer (ElevenLabs), asked the questions; the candidate answered out loud.${r.voice?.simulated ? " <b>Simulated conversation (demo mode).</b>" : ""}${r.voice?.conversation_id && !r.voice?.simulated ? ` Conversation ID ${esc(r.voice.conversation_id)}.` : ""}</p>
+    ${r.voice?.simulated ? `<p class="small">Simulated conversation (demo mode).</p>` : ""}
     <div class="tscript" tabindex="0" aria-label="Transcript">${lines.map(l => `<p class="tl ${l.source === "ai" ? "ai" : "user"}"><span class="tc"><button class="seek" data-t="${l.t}" hidden>${stamp(l.t)}</button><span class="seek-off">${stamp(l.t)}</span></span><span class="tx"><b>${l.source === "ai" ? "Sam" : "Candidate"}</b> ${esc(l.text)}</span></p>`).join("")}</div>
   </section>`;
 }
@@ -233,7 +232,7 @@ function recordingSection(r) {
   if (!rec) return "";
   if (rec.none) return `<section class="panel"><h2>Screen recording</h2><p class="small" style="margin:0">No screen recording (${esc(rec.reason)}).</p></section>`;
   return `<section class="panel" id="recSection"><h2>Screen recording</h2>
-    <p class="small">Entire screen${rec.has_audio ? " with the candidate's voice" : ""}, ${(rec.bytes / 1e6).toFixed(1)} MB, stored only in this browser. Click a time in the transcript or the events to jump there.</p>
+    <p class="small">Click a time in the transcript to jump there. Stored only in this browser.</p>
     <video id="recVideo" class="recvideo" controls playsinline preload="metadata"></video>
     <p class="small" id="recMissing" hidden>The recording is not in this browser (it stays on the device where the audition ran).</p>
     <div class="actions" style="margin-top:10px"><button class="btn secondary" id="recDl" hidden>Download recording</button></div>

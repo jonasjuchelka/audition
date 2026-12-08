@@ -70,20 +70,20 @@ export function renderRoom(app) {
     S.phase = "consent"; app.dataset.phase = "consent";
     stage.innerHTML = `
       <h2>${esc(cfg.role)} at ${esc(cfg.company)}</h2>
-      <p>About ${minutes(DUR.behavioral + DUR.technical)}: ${cfg.behavioral.length} short question${cfg.behavioral.length === 1 ? "" : "s"}, then a small coding task.</p>
-      <ul class="clean small" style="margin-bottom:14px">
-        ${S.voiceWanted ? `<li><b>Sam, an AI interviewer</b>, asks the questions out loud and you answer by speaking. Your voice is sent to ElevenLabs to run the conversation.</li>` : ""}
-        ${S.screenState !== "off" ? `<li><b>Your entire screen and your voice are recorded</b> on this device for the reviewer${canShare() ? "" : " (needs a computer; on this device the audition runs without it)"}.</li>` : ""}
-        <li>The camera estimates where you look. The camera video is processed on this device and never uploaded.</li>
-        <li>First, a 5-dot calibration so the app knows where your screen is. A person reviews everything and makes every decision.</li>
+      <p class="lede">About ${minutes(DUR.behavioral + DUR.technical)}: ${cfg.behavioral.length} question${cfg.behavioral.length === 1 ? "" : "s"}, then a small coding task.</p>
+      <ul class="facts-list">
+        ${S.voiceWanted ? `<li>Sam, an AI interviewer, talks with you (voice runs through ElevenLabs).</li>` : ""}
+        ${S.screenState !== "off" && canShare() ? `<li>Your screen and voice are recorded for the reviewer.</li>` : ""}
+        <li>The camera checks where you look. Video is never uploaded.</li>
+        <li>A person makes every decision.</li>
       </ul>
-      ${S.voiceWanted ? `<label for="candName">Your name <span class="small">(Sam uses it to greet you)</span><input id="candName" class="field" autocomplete="name" value="${esc(S.name)}"></label>` : ""}
-      <label class="check"><input type="checkbox" id="consent"> <span>I agree to the camera gaze check${S.voiceWanted ? ", the voice interview" : ""}${S.screenState !== "off" && canShare() ? " and the screen and voice recording" : ""} during this audition.</span></label>
+      ${S.voiceWanted ? `<label for="candName">Your name<input id="candName" class="field" autocomplete="name" value="${esc(S.name)}"></label>` : ""}
+      <label class="check"><input type="checkbox" id="consent"> <span>I agree to the gaze check${S.voiceWanted ? ", the voice interview" : ""}${S.screenState !== "off" && canShare() ? " and the recording" : ""}.</span></label>
       <div class="actions">
         <button class="btn primary" id="startBtn" disabled>Start</button>
       </div>
       <p class="small" style="margin-top:10px">${S.useStub
-        ? "Simulated camera is on (demo mode): the gaze data will be scripted."
+        ? "Simulated camera (demo mode)."
         : `No camera? <button class="linkish" id="useSim">Use simulated camera (demo mode)</button>`}</p>`;
     const consent = $("#consent"), start = $("#startBtn"), nameEl = $("#candName");
     const ready = () => { S.name = nameEl ? nameEl.value.trim() : ""; start.disabled = !consent.checked || (S.voiceWanted && !S.name); };
@@ -118,14 +118,13 @@ export function renderRoom(app) {
     S.phase = "ready"; app.dataset.phase = "ready";
     stage.innerHTML = `
       <h2>Camera ready</h2>
-      <p>Sit as you normally would and check that the chip above says <b>Looking at the screen</b>.</p>
-      <p class="small" style="margin-bottom:6px">Quick check (optional): turn your head to each side and back.</p>
+      <p>Sit as usual. Optional: turn your head left and right.</p>
       <ul class="selfcheck" id="selfcheck">
         <li data-k="face"><span class="tick" aria-hidden="true"></span>Face found</li>
         <li data-k="left"><span class="tick" aria-hidden="true"></span>Turn to your left</li>
         <li data-k="right"><span class="tick" aria-hidden="true"></span>Turn to your right</li>
       </ul>
-      <p>Next, a quick calibration: look at 5 dots, one after another (about ${Math.round((CAL.settle + CAL.collect) * 5 / 1000)} seconds). Keep your head natural.</p>
+      <p>Next, look at 5 dots, one after another (about ${Math.round((CAL.settle + CAL.collect) * 5 / 1000)} seconds).</p>
       <div class="actions">
         <button class="btn primary" id="calBtn">Start calibration</button>
         <button class="btn ghost" id="skipBtn">Skip calibration</button>
@@ -137,13 +136,12 @@ export function renderRoom(app) {
   function stageCalibrated() {
     S.phase = "calibrated"; app.dataset.phase = "ready";
     stage.innerHTML = `
-      ${S.gaze ? `<p class="notice ok" id="calNotice">${S.calibrated ? "Calibrated." : "Using the default screen box."} The dot in the gaze map should sit inside the box while you look at the screen.</p>` : `<p class="notice warn" id="calNotice">The gaze check is off for this audition.</p>`}
-      <h2 style="margin-top:14px">Ready when you are</h2>
-      <p>The timer starts with the first question. The coding task follows automatically after ${clock(DUR.behavioral)}.</p>
-      ${S.voiceWanted ? `<p class="small">Sam will talk to you through your speakers or headphones. Allow the microphone when asked.</p>` : ""}
+      ${S.gaze ? `<p class="notice ok" id="calNotice">${S.calibrated ? "Calibrated." : "Using the default screen box."}</p>` : `<p class="notice warn" id="calNotice">The gaze check is off for this audition.</p>`}
+      <h2 style="margin-top:16px">Ready when you are</h2>
+      <p>The timer starts with the first question.${S.voiceWanted ? " Allow the microphone when asked." : ""}</p>
       ${S.screenState === "off" ? "" : canShare()
-        ? `<p class="small" id="shareHint">Next, your browser asks which screen to share: choose <b>Entire screen</b>.</p>`
-        : `<p class="notice" style="margin-bottom:0">Screen recording needs a computer. On this device the audition runs with the camera and voice only.</p>`}
+        ? `<p class="small" id="shareHint">Your browser asks what to share: choose <b>Entire screen</b>.</p>`
+        : `<p class="small">Screen recording needs a computer, so this device records camera and voice only.</p>`}
       <p class="notice err" id="shareErr" hidden></p>
       <div class="actions">
         <button class="btn primary" id="goBtn">${S.screenState !== "off" && canShare() ? "Share screen and begin" : "Begin audition"}</button>
@@ -161,7 +159,7 @@ export function renderRoom(app) {
     const talk = S.voiceState !== "off";
     stage.innerHTML = `
       <h2>Tell us how you work</h2>
-      <p class="small" id="modeHint">${talk ? "Sam asks these questions out loud. <b>Answer by speaking.</b> Notes are optional." : "Answer in a few sentences. You can move on early."}</p>
+      <p class="small" id="modeHint">${talk ? "Answer out loud. Notes are optional." : "A few sentences each."}</p>
       ${talk ? transcriptBox() : ""}
       ${cfg.behavioral.map((q, i) => `
         <div class="qblock"><label for="ans-${i}"><span class="small">Question ${i + 1}</span><br>${esc(q)}</label>
@@ -177,7 +175,7 @@ export function renderRoom(app) {
       <h2>Fix the function</h2>
       <p class="task">${esc(cfg.task)}</p>
       ${S.voiceState !== "off" ? transcriptBox() : ""}
-      <label for="code" style="margin-top:14px">Code <span class="small">(Tab indents; press Esc, then Tab, to leave the editor)</span></label>
+      <label for="code" style="margin-top:16px">Code <span class="small">(Esc, then Tab, leaves the editor)</span></label>
       <textarea id="code" class="field code" data-field="code editor" spellcheck="false" autocapitalize="off" autocomplete="off" autocorrect="off" wrap="off" rows="10">${esc(S.code)}</textarea>
       <label for="notes" style="margin-top:14px">Notes</label>
       <textarea id="notes" class="field" data-field="notes" rows="3" placeholder="What was wrong and how you fixed it">${esc(S.notes)}</textarea>

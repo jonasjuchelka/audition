@@ -1,23 +1,26 @@
 # Audition brand guide
 
-Audition borrows its look from film casting. Every audition is a **take**. The report is the **slate**, the board that names a take. The red **tally light** means recording. The brand blue is **chroma-key blue**, the color a film set puts behind the actor. These four things give the identity its parts, so nothing here is decoration for its own sake.
+Audition should feel calm, friendly and simple: a light page, white panels with soft corners, one strong blue, and as few words as possible. The logo is a brain, because Audition is about how a candidate thinks.
+
+A few ideas come from film casting: every audition is a **take**, the report header is the **slate** (the board that names a take), and the red **tally light** means recording. The brand blue is **chroma-key blue**.
 
 The tokens live in `assets/app.css` (`:root`) and, for canvas and SVG drawing, in `js/brand.js`. Change both together.
 
 ## Principles
 
-1. **One primary action per view.** It is solid chroma blue. Everything else is a black outline (secondary) or a grey outline (quiet).
-2. **Color means state.** Blue is the brand, the primary action and "looking at the screen". Red means recording or "needs review". Orange means looking away. Grey means no face or no data. No color is used only to look nice.
-3. **Square, flat and ruled.** 2 px corners, no shadows, no gradients. Hierarchy comes from type size, weight and rules, not from boxes inside boxes.
-4. **Show where people are.** The candidate room has a step indicator. Every moment that can be found again has a timecode.
-5. **Plain words.** Buttons are verbs that say what happens ("Share screen and begin"). Sentence case everywhere.
+1. **Less text.** One short sentence where a paragraph would do. Details go behind a "How it works" disclosure, not on the page.
+2. **One primary action per view.** It is solid chroma blue. Everything else is a white button with a grey border (secondary) or a blue text button (quiet).
+3. **Color means state.** Blue is the brand, the primary action and "looking at the screen". Red means recording or "needs review". Orange means looking away. Grey means no face or no data. No color is used only to look nice.
+4. **Soft and flat.** 8 px corners on controls, 16 px on panels, pills for status chips. No shadows, no gradients.
+5. **Show where people are.** The candidate room has a step indicator. Every moment that can be found again has a timecode.
+6. **Plain words.** Buttons are verbs that say what happens ("Share screen and begin"). Sentence case everywhere.
 
 ## Logo
 
 ![Logo mark](../assets/logo-mark.svg)
 
-- **Mark:** a chroma-blue square with a white strip that has one gap (a take with one look-away) and a red tally light in a white ring. File: `assets/logo-mark.svg`, favicon: `assets/favicon.svg`.
-- **Wordmark:** `audition`, always lowercase, Archivo ExtraBold (800) at width 125%, letter spacing −2.5%.
+- **Mark:** a white brain (two halves, three folds each) on a chroma-blue tile with 8/32 rounded corners. File: `assets/logo-mark.svg`, favicon: `assets/favicon.svg`.
+- **Wordmark:** `audition`, always lowercase, Archivo ExtraBold (800) at width 115%, letter spacing −2.5%.
 - **Lockup:** mark left, wordmark right, gap = one third of the mark's height. Mark height ≈ 1.25 × the wordmark's cap height.
 - **Clear space:** at least half the mark's height on every side.
 - **Minimum size:** mark 16 px, wordmark 18 px.
@@ -27,16 +30,17 @@ The tokens live in `assets/app.css` (`:root`) and, for canvas and SVG drawing, i
 
 | Token | Hex | Use |
 |---|---|---|
-| `--paper` | `#ffffff` | Page background. |
-| `--ink` | `#000000` | Text, secondary button outlines, the slate, the code editor. Pure black, not a tinted near-black. |
+| `--bg` | `#f4f5f8` | Page background. |
+| `--paper` | `#ffffff` | Panels, header, inputs. |
+| `--ink` | `#000000` | Headings and main text. |
 | `--ink-2` | `#3d4250` | Supporting text (10.0:1 on paper). |
 | `--ink-3` | `#626877` | Meta text, field labels, axis labels (5.6:1). |
-| `--rule` | `#d6d9e0` | Hairlines and quiet borders. Never for text. |
+| `--rule` | `#e2e5ea` | Panel borders and hairlines. Never for text. |
 | `--field` | `#8a909c` | Input and checkbox borders (3.2:1, meets the 3:1 rule for controls). |
-| `--fill` | `#f3f4f6` | Quiet surfaces: answers, the empty timeline track, the gaze map. |
+| `--fill` | `#f3f4f6` | Quiet surfaces inside panels: answers, transcript, gaze map. |
 | `--chroma` | `#0047bb` | Brand, primary buttons, links, focus ring, "on screen" (8.0:1 with white). |
 | `--chroma-deep` | `#00308a` | Hover and pressed for chroma; text on `--chroma-wash`. |
-| `--chroma-wash` | `#e8efff` | Info notices, the checked consent box, "on screen" chip. |
+| `--chroma-wash` | `#e8efff` | Info notices, active nav item, the checked consent box, "on screen" chip, step numbers. |
 | `--chroma-light` | `#7fa7ff` | Marks drawn on top of dark video (eye rings, calibration dot). |
 | `--tally` | `#e4002b` | REC chip and "Review" flags only (4.9:1 with white text). |
 | `--tally-wash` | `#fdeaee` | Error notices. |
@@ -55,42 +59,42 @@ Two families, both under the SIL Open Font License and self-hosted in `assets/fo
 
 | Role | Setting |
 |---|---|
-| Hero headline | Archivo 800, width 125%, 37–60 px, line height 0.98, tracking −3% |
-| Page title (h1) | Archivo 800, width 125%, 30–44 px, line height 1.02, tracking −2.2% |
-| Section title (h2) | Archivo 750, width 112%, 22 px, line height 1.15 |
-| Sub-title (h3) | Archivo 700, 18 px |
+| Hero headline | Archivo 800, width 115%, 35–54 px, line height 1.0, tracking −3% |
+| Page title (h1) | Archivo 780, width 112%, 29–40 px, line height 1.06, tracking −2% |
+| Section title (h2) | Archivo 720, width 108%, 21 px, line height 1.2 |
+| Sub-title (h3) | Archivo 680, 17 px |
 | Body | Archivo 400, 16 px, line height 1.55, lines under 75 characters |
 | Small / meta | Archivo 400, 14 px, `--ink-2` or `--ink-3` |
-| Button | Archivo 650, width 106%, 16 px |
-| Figures | Archivo 800, width 125%, 32–44 px, tabular numbers |
-| Timer | Plex Mono 600, 24 px (19 px on phones) |
+| Button | Archivo 620, 16 px |
+| Figures | Archivo 780, width 112%, 29–38 px, tabular numbers |
+| Timer | Plex Mono 600, 22 px (19 px on phones) |
 | Timecode, code | Plex Mono 400, 13–16 px |
 
 Rules: sentence case for everything; no all-caps labels (the literal `REC` is the one exception); numbers in tables, timers and figures use tabular figures.
 
 ## Shape, lines and space
 
-- **Corners:** 2 px on every control and surface (buttons, inputs, chips, panels). Round only for dots that stand for lights (tally, status, calibration target).
-- **Lines:** 1 px `--rule` for quiet separation; 2 px `--ink` around the things that are the record (the report slate, the gaze timeline, the example take); 4 px bars for the step indicator.
-- **No shadows, no gradients, no glows.**
-- **Spacing:** 4, 8, 12, 16, 20, 24, 32, 56, 64 px. Panels have 24 px padding (16 px on phones); sections sit 20 px apart.
-- **Width:** content up to 1120 px; text columns up to about 75 characters.
+- **Corners:** 8 px on controls (buttons, inputs, notices, code), 16 px on panels, fully round for status chips, nav items and dots.
+- **Lines:** 1 px `--rule` around panels and between list rows. No heavy black frames.
+- **No shadows, no gradients, no glows.** Panels sit on the light grey page and need nothing else.
+- **Spacing:** 4, 8, 12, 16, 20, 24, 32, 56 px. Panels have 24 px padding (16 px on phones); panels sit 16 px apart.
+- **Width:** content up to 1080 px; text columns up to about 70 characters.
 - **Touch:** every tap target is at least 44 × 44 px; inputs use 16 px text so iPhones do not zoom.
 - **Focus:** a 2 px chroma-blue outline, 2 px away from the element, on everything that takes keyboard focus.
 
 ## Components
 
-- **Buttons.** Primary: chroma fill, white text, darker on hover. Secondary: black 2 px outline, turns black on hover. Quiet: grey outline, black on hover. Disabled: grey fill and grey text (not just faded). Height 44 px, padding 0 18 px. No arrows or icons appended to the label.
-- **Text fields.** 1 px `--field` border, 2 px blue outline on focus, label above in 600 weight. The code editor is black with light text and a blue caret.
+- **Buttons.** 44 px high, 8 px corners, padding 0 20 px. Primary: chroma fill, white text, darker on hover. Secondary: white with a grey border that turns black on hover. Quiet: blue text, blue wash on hover. Disabled: grey fill and grey text (not just faded). No arrows or icons appended to the label.
+- **Text fields.** 1 px `--field` border, 2 px blue outline on focus, label above in 600 weight. The code editor is dark navy (`#0b1020`) with light text and a blue caret.
 - **Consent box.** A full-width checkbox row; it turns chroma-wash with a blue border once checked, so the state is visible at a glance.
-- **Notices.** Info (chroma wash), warning (orange wash), error (red wash). One sentence that says what happened and what to do.
-- **Step indicator** (candidate room). Six steps: Consent, Camera, Calibrate, Questions, Code, Done. Done steps have a blue bar, the current step a black bar and bold name, later steps a grey bar. On phones only the current step shows its name.
-- **Room bar.** Sticky, separated by one black rule: timer (Plex Mono), look-away count, Sam chip (black outline), REC chip (tally red, white text), gaze chip (blue, orange or grey).
-- **Slate** (report header). Black 2 px frame. Role as the title, company below, then a grid of fields with 1 px black hairlines: Candidate, Date, Duration, Submitted, Camera, Calibration.
-- **Figures row.** Four numbers in a row under a black rule, separated by hairlines. No cards.
+- **Notices.** Info (chroma wash), warning (orange wash), error (red wash), no border. One sentence that says what happened and what to do.
+- **Step indicator** (candidate room). Six steps: Consent, Camera, Calibrate, Questions, Code, Done. Rounded 4 px bars: blue for done, black for the current step (with its name in bold), grey for later steps. On phones only the current step shows its name.
+- **Room bar.** A sticky white panel: timer (Plex Mono), look-away count, Sam chip (grey pill), REC chip (tally red pill), gaze chip (blue, orange or grey pill).
+- **Slate** (report header). A white panel: role as the title, company below, then a grid of fields split by hairlines: Candidate, Date, Duration, Submitted, Camera, Calibration.
+- **Figures.** Four small white panels, each with one big number and a one- or two-word label.
 - **Gaze timeline.** The hero of the report: 44 px bar in the gaze colors, black ticks for integrity events, a black line where the coding task starts, timecodes underneath, a readout on hover.
 - **Transcript line.** Timecode (clickable, jumps the recording) in a fixed column, then the speaker in bold (Sam in blue, candidate in black) and the words.
-- **Flags.** A small square label (Review in tally red, Info in grey, OK in chroma wash) and one sentence.
+- **Flags.** A small pill (Review in tally red, Info in grey, OK in chroma wash) and one sentence.
 
 ## Words
 
@@ -106,7 +110,8 @@ These look generated rather than designed, or make the product harder to use:
 - Small all-caps labels above headings ("eyebrows").
 - Meta strings joined with middle dots ("A · B · C"). Use the slate, a short sentence or commas.
 - Arrows appended to buttons and links.
-- Every section in an identical rounded card with a soft shadow.
+- Drop shadows under panels.
+- Long paragraphs on screens people use while being timed.
 - Gradients, glows, emoji and color used for decoration.
 - Highlighting one word of a headline in another color or style.
 - Monospace for anything that is not a time or code.

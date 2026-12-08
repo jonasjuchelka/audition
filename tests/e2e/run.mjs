@@ -120,7 +120,7 @@ async function happyPath(profile) {
     run.ok("3 start disabled before consent", await page.locator("#startBtn").isDisabled());
     run.ok("3 text says video is not uploaded", (await page.locator("#stage").innerText()).includes("never uploaded"));
     run.ok("3 room shows the configured role", (await page.locator("#stage h2").innerText()).includes("Backend Engineer at Test Co E2E"));
-    run.ok("3 consent names the voice interview and the screen recording", /Sam, an AI interviewer/.test(await page.locator("#stage").innerText()) && /entire screen and your voice are recorded/i.test(await page.locator("#stage").innerText()));
+    run.ok("3 consent names the voice interview and the screen recording", /Sam, an AI interviewer/.test(await page.locator("#stage").innerText()) && /screen and voice are recorded/i.test(await page.locator("#stage").innerText()));
     await page.locator("#consent").check();
     run.ok("3 start needs the candidate's name (Sam greets by name)", await page.locator("#startBtn").isDisabled());
     await page.fill("#candName", "Alex Tester");

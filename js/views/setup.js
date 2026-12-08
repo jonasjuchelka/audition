@@ -5,7 +5,7 @@ export function renderSetup(app) {
   const cfg = store.config();
   app.innerHTML = `
   <h1>Set up an audition</h1>
-  <p class="lede">Every candidate gets the same questions, task and time. Saved in this browser for the demo.</p>
+  <p class="lede">Every candidate gets the same questions, task and time.</p>
   <form class="card" id="setupForm" novalidate>
     <div class="row2">
       <label>Company <input name="company" autocomplete="organization" required value="${esc(cfg.company)}"></label>
